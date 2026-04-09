@@ -1,0 +1,3134 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Warmhaus Temizlik</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&family=Mulish:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+:root {
+  --ink: #f5f7fa;
+  --ink2: #ffffff;
+  --ink3: #eef1f6;
+  --line: #e2e8f0;
+  --line2: #cbd5e1;
+  --lime: #16a34a;
+  --lime2: #15803d;
+  --slate: #64748b;
+  --slate2: #94a3b8;
+  --white: #0f172a;
+  --white2: #334155;
+  --red: #e11d48;
+  --amber: #d97706;
+  --cyan: #0284c7;
+  --green: #16a34a;
+  --purple: #7c3aed;
+  --orange: #ea580c;
+  --font-display: 'Syne', sans-serif;
+  --font-body: 'Mulish', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+  --r: 10px;
+  --r-lg: 16px;
+}
+
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--font-body);
+  background: var(--ink);
+  color: var(--white);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* NOISE TEXTURE OVERLAY */
+body::after {
+  content: '';
+  position: fixed; inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events: none; z-index: 9999; opacity: 0.4;
+}
+
+/* ANIMATED BG GRADIENT */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background:
+    radial-gradient(ellipse 60% 40% at 80% 10%, rgba(22,163,74,0.06) 0%, transparent 55%),
+    radial-gradient(ellipse 40% 50% at 10% 80%, rgba(2,132,199,0.05) 0%, transparent 55%),
+    radial-gradient(ellipse 35% 30% at 50% 50%, rgba(124,58,237,0.03) 0%, transparent 60%);
+  pointer-events: none; z-index: 0;
+}
+
+/* LAYOUT */
+.shell { display: flex; min-height: 100vh; position: relative; z-index: 1; }
+
+/* SIDEBAR */
+.sidebar {
+  width: 220px;
+  background: #ffffff;
+  border-right: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  top: 0; left: 0; bottom: 0;
+  z-index: 50;
+  transition: transform 0.3s;
+  box-shadow: 1px 0 12px rgba(0,0,0,0.06);
+}
+
+.sidebar-logo {
+  padding: 24px 20px 20px;
+  border-bottom: 1px solid var(--line);
+}
+
+.logo-mark {
+  display: flex; align-items: center; gap: 10px;
+}
+
+.logo-icon {
+  width: 36px; height: 36px;
+  background: linear-gradient(135deg, var(--lime) 0%, var(--cyan) 100%);
+  border-radius: 9px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+  box-shadow: 0 2px 8px rgba(22,163,74,0.3);
+}
+
+.logo-text {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 16px;
+  color: var(--white);
+  line-height: 1.1;
+}
+
+.logo-sub {
+  font-size: 10px;
+  color: var(--slate);
+  font-weight: 400;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.sidebar-nav {
+  padding: 16px 12px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.15s;
+  color: var(--slate);
+  font-size: 13px;
+  font-weight: 500;
+  border: 1px solid transparent;
+  background: transparent;
+  width: 100%;
+  text-align: left;
+  font-family: var(--font-body);
+}
+
+.nav-item:hover { color: var(--white); background: var(--ink3); }
+
+.nav-item.active {
+  color: #ffffff;
+  background: var(--lime);
+  border-color: var(--lime);
+  font-weight: 700;
+  box-shadow: 0 2px 10px rgba(22,163,74,0.3);
+}
+
+.nav-item .nav-icon { font-size: 16px; flex-shrink: 0; }
+
+.nav-badge {
+  margin-left: auto;
+  background: var(--red);
+  color: white;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 7px;
+  border-radius: 20px;
+  font-family: var(--font-mono);
+}
+
+.nav-section-label {
+  font-size: 10px;
+  color: var(--slate2);
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  padding: 12px 12px 6px;
+  font-weight: 600;
+}
+
+.sidebar-footer {
+  padding: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.live-clock {
+  background: var(--ink3);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.live-dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 4px rgba(22,163,74,0.5);
+  animation: blink 2s ease-in-out infinite;
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+.clock-time {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--lime);
+  letter-spacing: 1px;
+}
+
+.clock-date {
+  font-size: 10px;
+  color: var(--slate);
+  margin-top: 1px;
+}
+
+/* MAIN */
+.main {
+  margin-left: 220px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.topbar {
+  background: rgba(255,255,255,0.92);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--line);
+  padding: 0 28px;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky; top: 0;
+  z-index: 40;
+  box-shadow: 0 1px 8px rgba(0,0,0,0.05);
+}
+
+.topbar-title {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--white);
+}
+
+.topbar-right { display: flex; align-items: center; gap: 10px; }
+
+.content { padding: 28px; flex: 1; }
+
+/* PAGES */
+.page { display: none; animation: fadeIn 0.2s ease; }
+.page.active { display: block; }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* STAT CARDS */
+.kpi-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin-bottom: 24px;
+}
+
+.kpi {
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  padding: 20px;
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+}
+
+.kpi:hover { border-color: var(--kpi-color, var(--lime)); transform: translateY(-2px); box-shadow: 0 4px 20px rgba(0,0,0,0.08), 0 0 0 1px var(--kpi-color, var(--lime)); }
+
+.kpi-accent {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: var(--kpi-color, var(--lime));
+}
+
+.kpi-icon {
+  font-size: 22px;
+  margin-bottom: 12px;
+  display: block;
+}
+
+.kpi-val {
+  font-family: var(--font-display);
+  font-size: 30px;
+  font-weight: 800;
+  color: var(--white);
+  line-height: 1;
+  margin-bottom: 4px;
+}
+
+.kpi-label {
+  font-size: 12px;
+  color: var(--slate);
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  font-weight: 600;
+}
+
+.kpi-sub {
+  font-size: 11px;
+  color: var(--slate2);
+  margin-top: 3px;
+}
+
+/* GRID */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+
+/* PANEL */
+.panel {
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+}
+
+.panel-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--line);
+}
+
+.panel-title {
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 700;
+  display: flex; align-items: center; gap: 8px;
+}
+
+.panel-body { padding: 20px; }
+
+/* FORM */
+.form-group { margin-bottom: 16px; }
+
+.form-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--slate);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 7px;
+}
+
+.form-input, .form-select, .form-textarea {
+  width: 100%;
+  background: #ffffff;
+  border: 1px solid var(--line2);
+  border-radius: var(--r);
+  padding: 11px 14px;
+  color: var(--white);
+  font-family: var(--font-body);
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  appearance: none;
+}
+
+.form-input:focus, .form-select:focus, .form-textarea:focus {
+  border-color: var(--lime);
+  box-shadow: 0 0 0 3px rgba(22,163,74,0.12);
+}
+
+.form-select option { background: #ffffff; }
+.form-textarea { resize: vertical; min-height: 80px; }
+
+/* EMOJI FACE RATING */
+.face-row {
+  display: flex; gap: 12px;
+  margin-bottom: 6px;
+}
+
+.face-btn {
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  border: 2px solid var(--line2);
+  background: var(--ink3);
+  cursor: pointer;
+  transition: all 0.18s cubic-bezier(0.34,1.56,0.64,1);
+  user-select: none;
+  flex: 1;
+}
+
+.face-btn:hover { transform: translateY(-3px) scale(1.04); border-color: var(--slate2); }
+
+.face-btn.selected-1 { border-color: var(--red);   background: rgba(225,29,72,0.07);  box-shadow: 0 2px 12px rgba(225,29,72,0.15); }
+.face-btn.selected-2 { border-color: var(--amber);  background: rgba(217,119,6,0.07);  box-shadow: 0 2px 12px rgba(217,119,6,0.15); }
+.face-btn.selected-3 { border-color: var(--green);  background: rgba(22,163,74,0.07);  box-shadow: 0 2px 12px rgba(22,163,74,0.15); }
+
+.face-emoji {
+  font-size: 36px;
+  line-height: 1;
+  transition: transform 0.18s;
+}
+
+.face-btn:hover .face-emoji { transform: scale(1.15); }
+.face-btn.selected-1 .face-emoji,
+.face-btn.selected-2 .face-emoji,
+.face-btn.selected-3 .face-emoji { transform: scale(1.2); }
+
+.face-lbl {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--slate);
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+}
+
+.face-btn.selected-1 .face-lbl { color: var(--red);   }
+.face-btn.selected-2 .face-lbl { color: var(--amber);  }
+.face-btn.selected-3 .face-lbl { color: var(--green);  }
+
+.face-caption {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--slate);
+  height: 20px;
+  text-align: center;
+  margin-top: 4px;
+}
+
+/* PRODUCT CHECKLIST */
+.prod-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.prod-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 12px;
+  background: var(--ink3);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.15s;
+  user-select: none;
+}
+
+.prod-item:hover { border-color: var(--slate2); background: #ffffff; }
+
+.prod-item.missing {
+  border-color: var(--red);
+  background: rgba(225,29,72,0.05);
+}
+
+.prod-item input[type=checkbox] { display: none; }
+
+.prod-check {
+  width: 18px; height: 18px;
+  border: 2px solid var(--line2);
+  border-radius: 4px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  transition: all 0.15s;
+  font-size: 11px;
+}
+
+.prod-item.missing .prod-check {
+  background: var(--red);
+  border-color: var(--red);
+  color: white;
+}
+
+.prod-label { font-size: 13px; font-weight: 500; }
+.prod-icon { font-size: 16px; }
+
+/* TASK CHECKLIST */
+.task-list { display: flex; flex-direction: column; gap: 6px; }
+
+.task-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 12px;
+  background: var(--ink3);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.15s;
+  user-select: none;
+}
+
+.task-item:hover { border-color: var(--slate2); background: #ffffff; }
+.task-item.done { border-color: var(--green); background: rgba(22,163,74,0.06); }
+
+.task-box {
+  width: 18px; height: 18px;
+  border: 2px solid var(--line2);
+  border-radius: 4px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  transition: all 0.15s;
+  font-size: 11px;
+}
+
+.task-item.done .task-box {
+  background: var(--green);
+  border-color: var(--green);
+  color: white;
+}
+
+.task-text {
+  font-size: 13px;
+  font-weight: 500;
+  transition: color 0.15s;
+}
+
+.task-item.done .task-text {
+  color: var(--slate);
+  text-decoration: line-through;
+}
+
+/* BUTTONS */
+.btn {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 10px 18px;
+  border-radius: var(--r);
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+
+.btn-lime {
+  background: var(--lime);
+  color: #ffffff;
+  border-color: var(--lime);
+  text-shadow: none;
+}
+.btn-lime:hover { background: var(--lime2); box-shadow: 0 4px 14px rgba(22,163,74,0.3); transform: translateY(-1px); }
+
+.btn-ghost {
+  background: transparent;
+  color: var(--white2);
+  border-color: var(--line2);
+}
+.btn-ghost:hover { background: var(--ink3); border-color: var(--slate2); }
+
+.btn-red {
+  background: rgba(225,29,72,0.07);
+  color: var(--red);
+  border-color: rgba(225,29,72,0.25);
+}
+.btn-red:hover { background: rgba(225,29,72,0.13); }
+
+.btn-green {
+  background: rgba(22,163,74,0.08);
+  color: var(--green);
+  border-color: rgba(22,163,74,0.3);
+}
+.btn-green:hover { background: rgba(22,163,74,0.15); }
+
+.btn-full { width: 100%; justify-content: center; }
+.btn-sm { padding: 6px 12px; font-size: 12px; }
+
+/* TABLE */
+.tbl { width: 100%; border-collapse: collapse; }
+
+.tbl th {
+  text-align: left;
+  padding: 10px 14px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--slate);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  border-bottom: 1px solid var(--line);
+  background: var(--ink3);
+}
+
+.tbl td {
+  padding: 12px 14px;
+  font-size: 13px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+}
+
+.tbl tr:last-child td { border-bottom: none; }
+.tbl tr:hover td { background: rgba(22,163,74,0.03); }
+
+/* BADGE */
+.badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 9px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+  font-family: var(--font-mono);
+}
+.bg-green { background: rgba(22,163,74,0.10); color: #15803d; }
+.bg-amber { background: rgba(217,119,6,0.10); color: #b45309; }
+.bg-red { background: rgba(225,29,72,0.10); color: #be123c; }
+.bg-cyan { background: rgba(2,132,199,0.10); color: #0369a1; }
+.bg-slate { background: var(--ink3); color: var(--slate); }
+
+/* TOILET CARDS */
+.wc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+
+.wc-card {
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  padding: 20px;
+  transition: all 0.2s;
+  position: relative;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+}
+
+.wc-card:hover { border-color: var(--line2); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.08), 0 0 0 1px var(--wc-color, transparent); }
+
+.wc-status-bar {
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 3px;
+  border-radius: var(--r-lg) 0 0 var(--r-lg);
+  background: var(--wc-color, var(--line));
+}
+
+.wc-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
+.wc-name { font-family: var(--font-display); font-size: 15px; font-weight: 700; }
+.wc-loc { font-size: 11px; color: var(--slate); margin-top: 3px; }
+
+.wc-score {
+  font-family: var(--font-mono);
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--wc-color, var(--slate));
+}
+
+.wc-stars { font-size: 14px; letter-spacing: 1px; }
+
+.wc-footer {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.wc-last { font-size: 11px; color: var(--slate); }
+
+/* PROGRESS BAR */
+.prog {
+  height: 4px;
+  background: var(--line);
+  border-radius: 2px;
+  overflow: hidden;
+  margin-top: 10px;
+}
+.prog-fill {
+  height: 100%;
+  border-radius: 2px;
+  background: var(--wc-color, var(--lime));
+  transition: width 0.4s ease;
+}
+
+/* QR SECTION */
+.qr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; }
+
+.qr-card {
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  padding: 16px;
+  text-align: center;
+}
+
+.qr-box {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 6px;
+  display: block;
+  width: 130px;
+  height: 130px;
+  overflow: hidden;
+  margin: 0 auto;
+}
+.qr-box canvas, .qr-box img {
+  display: block !important;
+  width: 118px !important;
+  height: 118px !important;
+}
+
+.qr-name {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 14px;
+  margin-bottom: 4px;
+}
+
+.qr-loc { font-size: 12px; color: var(--slate); }
+
+/* NOTIFICATION CARDS */
+.notif-card {
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 10px;
+  transition: border-color 0.2s;
+}
+
+.notif-card.pending { border-left: 3px solid var(--red); box-shadow: -2px 0 8px rgba(225,29,72,0.10); }
+.notif-card.done { border-left: 3px solid var(--green); opacity: 0.6; }
+
+.notif-icon {
+  width: 40px; height: 40px;
+  border-radius: 10px;
+  background: rgba(225,29,72,0.08);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px;
+  flex-shrink: 0;
+}
+
+.notif-icon.done { background: rgba(22,163,74,0.08); }
+
+.notif-info { flex: 1; }
+.notif-title { font-size: 14px; font-weight: 700; margin-bottom: 3px; }
+.notif-meta { font-size: 12px; color: var(--slate); }
+
+/* MODAL */
+.modal-bg {
+  display: none;
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.75);
+  backdrop-filter: blur(6px);
+  z-index: 200;
+  align-items: center;
+  justify-content: center;
+}
+.modal-bg.open { display: flex; }
+
+.modal {
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 28px;
+  width: 95%;
+  max-width: 480px;
+  max-height: 92vh;
+  overflow-y: auto;
+  animation: popIn 0.22s cubic-bezier(0.34,1.56,0.64,1);
+  box-shadow: 0 20px 60px rgba(0,0,0,0.14);
+}
+
+@keyframes popIn {
+  from { transform: scale(0.9) translateY(16px); opacity: 0; }
+  to { transform: scale(1) translateY(0); opacity: 1; }
+}
+
+.modal-head {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 22px;
+}
+
+.modal-title {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.modal-x {
+  width: 32px; height: 32px;
+  background: var(--ink3);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--slate);
+  font-size: 16px;
+  transition: all 0.15s;
+}
+.modal-x:hover { background: var(--red); color: white; border-color: var(--red); }
+
+/* QR SCAN VIEW */
+.qr-scan-area {
+  background: var(--ink3);
+  border: 2px dashed var(--line2);
+  border-radius: var(--r-lg);
+  padding: 32px;
+  text-align: center;
+  margin-bottom: 16px;
+  transition: border-color 0.2s;
+}
+.qr-scan-area:hover { border-color: var(--lime); }
+
+/* SCROLL */
+.scroll { overflow-y: auto; }
+.scroll::-webkit-scrollbar { width: 4px; }
+.scroll::-webkit-scrollbar-track { background: transparent; }
+.scroll::-webkit-scrollbar-thumb { background: var(--line2); border-radius: 2px; }
+
+/* EMPTY */
+.empty {
+  text-align: center;
+  padding: 48px 24px;
+  color: var(--slate);
+}
+.empty-icon { font-size: 44px; margin-bottom: 12px; }
+.empty-text { font-size: 14px; }
+
+/* DIVIDER */
+.sep { height: 1px; background: var(--line); margin: 18px 0; }
+
+/* TOASTS */
+.toast-wrap {
+  position: fixed;
+  bottom: 20px; right: 20px;
+  z-index: 500;
+  display: flex; flex-direction: column; gap: 8px;
+}
+
+.toast {
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 13px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--white);
+  min-width: 260px;
+  display: flex; align-items: center; gap: 10px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.10);
+  animation: slideUp 0.3s ease, fadeAway 0.3s ease 2.7s forwards;
+}
+
+.toast.ok { border-left: 3px solid var(--lime); }
+.toast.warn { border-left: 3px solid var(--amber); }
+.toast.err { border-left: 3px solid var(--red); }
+
+@keyframes slideUp {
+  from { transform: translateY(16px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+@keyframes fadeAway {
+  to { opacity: 0; transform: translateX(20px); }
+}
+
+/* RESPONSIVE */
+/* ─── RESPONSIVE ────────────────────────────────────── */
+@media (max-width: 900px) {
+  .sidebar { transform: translateX(-100%); }
+  .sidebar.open { transform: translateX(0); }
+  .main { margin-left: 0; }
+  .kpi-row { grid-template-columns: repeat(2, 1fr); }
+  .grid-2 { grid-template-columns: 1fr; }
+  .grid-3 { grid-template-columns: 1fr 1fr; }
+}
+
+@media (max-width: 600px) {
+  /* Layout */
+  .content { padding: 14px; }
+  .topbar { padding: 0 14px; height: 54px; }
+  .topbar-title { font-size: 15px; }
+  .topbar-right .btn:not(:last-child) { display: none; } /* sadece ana buton görünsün */
+
+  /* Sidebar overlay kapanma için */
+  .sidebar.open ~ .main::before {
+    content: '';
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.35);
+    z-index: 49;
+  }
+
+  /* KPI */
+  .kpi-row { grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+  .kpi { padding: 14px 12px; }
+  .kpi-val { font-size: 22px; }
+  .kpi-icon { font-size: 18px; margin-bottom: 8px; }
+  .kpi-label { font-size: 10px; }
+  .kpi-sub { display: none; }
+
+  /* Grids */
+  .grid-2 { grid-template-columns: 1fr; gap: 14px; }
+  .grid-3 { grid-template-columns: 1fr; }
+  .wc-grid { grid-template-columns: 1fr; gap: 12px; }
+
+  /* Panels */
+  .panel-header { flex-wrap: wrap; gap: 8px; padding: 12px 14px; }
+  .panel-body { padding: 14px; }
+  .panel-title { font-size: 13px; }
+
+  /* Tablo — yatay scroll */
+  .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; border-radius: var(--r); }
+  table { min-width: 560px; font-size: 12px; }
+  th, td { padding: 8px 10px; }
+
+  /* Butonlar */
+  .row-between { flex-wrap: wrap; gap: 10px; }
+  .row-between > div:last-child { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn-sm { font-size: 11px; padding: 6px 10px; }
+
+  /* Form */
+  .form-group { margin-bottom: 12px; }
+  .form-input, .form-select, .form-textarea { font-size: 14px; padding: 10px 12px; }
+  .sec-title { font-size: 16px; }
+  .sec-sub { font-size: 12px; margin-bottom: 14px; }
+
+  /* Temizlik Planı butonları */
+  #plan-vardiya-tabs { flex-wrap: wrap; }
+
+  /* Dashboard filtre */
+  #dash-personel-filter { gap: 6px; }
+  #dash-personel-filter .btn { font-size: 11px; padding: 5px 10px; }
+
+  /* Prod grid (değerlendirme) */
+  .prod-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .prod-item { padding: 10px 8px; }
+  .prod-icon { font-size: 20px; }
+  .prod-label { font-size: 11px; }
+
+  /* Face row */
+  .face-row { gap: 10px; }
+  .face-btn { padding: 14px 12px; }
+  .face-emoji { font-size: 32px; }
+
+  /* Task list */
+  .task-item { padding: 10px 12px; font-size: 13px; }
+
+  /* Modal */
+  .modal-box {
+    width: 96vw !important;
+    max-width: 96vw !important;
+    max-height: 90vh;
+    overflow-y: auto;
+    margin: 20px auto;
+  }
+  .modal-body { padding: 14px; }
+  .modal-header { padding: 14px; }
+  .modal-footer { padding: 10px 14px; flex-wrap: wrap; gap: 8px; }
+  .modal-footer .btn { flex: 1; min-width: 100px; }
+
+  /* QR grid */
+  .qr-grid { grid-template-columns: 1fr !important; gap: 12px; }
+
+  /* Kişi kartları */
+  .wc-card { padding: 14px; }
+  .kart-header { flex-wrap: wrap; gap: 8px; }
+
+  /* Bildirim kartları */
+  .notif-card { padding: 12px 14px; gap: 10px; }
+
+  /* Fotoğraf önizleme */
+  #foto-onizleme img { width: 64px !important; height: 64px !important; }
+
+  /* Degerlendirme QR banner */
+  #dg-qr-info { padding: 10px 12px; }
+}
+
+/* HAMBURGER */
+.hamburger {
+  display: none;
+  width: 36px; height: 36px;
+  background: var(--ink3);
+  border: 1px solid var(--line2);
+  border-radius: 8px;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--white);
+  font-size: 18px;
+}
+
+@media (max-width: 900px) { .hamburger { display: flex; } }
+
+/* SECTION TITLE */
+.sec-title {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 800;
+  margin-bottom: 6px;
+}
+.sec-sub { font-size: 13px; color: var(--slate); margin-bottom: 22px; }
+
+/* INLINE ACTIONS */
+.row { display: flex; align-items: center; gap: 10px; }
+.row-between { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.mb8 { margin-bottom: 8px; }
+.mb16 { margin-bottom: 16px; }
+.mb20 { margin-bottom: 20px; }
+
+/* QR SCANNER FRAME */
+#qr-video-wrap {
+  position: relative;
+  overflow: hidden;
+  border-radius: 12px;
+}
+#qr-video {
+  width: 100%;
+  display: block;
+  border-radius: 12px;
+}
+.qr-corner {
+  position: absolute;
+  width: 24px; height: 24px;
+  border-color: var(--lime);
+  border-style: solid;
+}
+.qr-corner.tl { top: 8px; left: 8px; border-width: 3px 0 0 3px; border-radius: 4px 0 0 0; }
+.qr-corner.tr { top: 8px; right: 8px; border-width: 3px 3px 0 0; border-radius: 0 4px 0 0; }
+.qr-corner.bl { bottom: 8px; left: 8px; border-width: 0 0 3px 3px; border-radius: 0 0 0 4px; }
+.qr-corner.br { bottom: 8px; right: 8px; border-width: 0 3px 3px 0; border-radius: 0 0 4px 0; }
+
+/* TAG */
+.tag {
+  display: inline-block;
+  background: var(--ink3);
+  border: 1px solid var(--line2);
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 2px 7px;
+  color: var(--slate);
+}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-mark">
+      <img src="data:image/png;base64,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" style="height:36px;object-fit:contain;">
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">Genel</div>
+    <button class="nav-item active" onclick="goPage('dashboard', this)">
+      <span class="nav-icon">📊</span> Dashboard
+    </button>
+    <button class="nav-item" onclick="goPage('kayit', this)">
+      <span class="nav-icon">✏️</span> Temizlik Kaydı
+    </button>
+    <button class="nav-item" onclick="goPage('degerlendirme', this)">
+      <span class="nav-icon">😊</span> Değerlendirme
+    </button>
+
+    <div class="nav-section-label" style="margin-top:8px;">Yönetim</div>
+    <button class="nav-item" onclick="goPage('personeller', this)">
+      <span class="nav-icon">👤</span> Temizlikçiler
+    </button>
+    <button class="nav-item" onclick="goPage('tuvaletler', this)">
+      <span class="nav-icon">🚻</span> Tuvaletler
+    </button>
+    <button class="nav-item" onclick="goPage('gecmis', this)">
+      <span class="nav-icon">📋</span> Geçmiş
+    </button>
+    <button class="nav-item" onclick="goPage('plan', this)">
+      <span class="nav-icon">📅</span> Temizlik Planı
+    </button>
+    <button class="nav-item" onclick="goPage('bildirimler', this)">
+      <span class="nav-icon">🔔</span> Bildirimler
+      <span class="nav-badge" id="nb" style="display:none">0</span>
+    </button>
+    <button class="nav-item" onclick="goPage('qr', this)">
+      <span class="nav-icon">📱</span> QR Kodlar
+    </button>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="live-clock">
+      <div class="live-dot"></div>
+      <div>
+        <div class="clock-time" id="clk">--:--:--</div>
+        <div class="clock-date" id="clk-date"></div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+  <header class="topbar">
+    <div style="display:flex; align-items:center; gap:12px;">
+      <div class="hamburger" onclick="toggleSidebar()" id="ham">☰</div>
+      <div class="topbar-title" id="topbar-title">Dashboard</div>
+    </div>
+    <div class="topbar-right">
+      <img src="data:image/png;base64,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" style="height:28px;object-fit:contain;margin-right:8px;">
+      <button class="btn btn-ghost btn-sm" onclick="openQrScan()">📱 QR Giriş</button>
+      <button class="btn btn-lime btn-sm" onclick="goPage('kayit', null)">+ Yeni Kayıt</button>
+    </div>
+  </header>
+
+  <div class="content">
+
+    <!-- DASHBOARD -->
+    <div class="page active" id="pg-dashboard">
+
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+        <div style="font-family:var(--font-display);font-size:20px;font-weight:800;">Dashboard</div>
+        <img src="data:image/png;base64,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" style="height:32px;object-fit:contain;">
+      </div>
+
+      <!-- FİLTRE BARI -->
+      <div style="display:flex; align-items:flex-start; gap:16px; margin-bottom:20px; flex-wrap:wrap;">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span style="font-size:12px; font-weight:700; color:var(--slate); white-space:nowrap;">👤</span>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;" id="dash-personel-filter">
+            <button class="btn btn-lime btn-sm" data-ad="" onclick="setDashPersonel(this, '')">Tümü</button>
+          </div>
+        </div>
+        <div style="width:1px;background:var(--line);align-self:stretch;"></div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span style="font-size:12px; font-weight:700; color:var(--slate); white-space:nowrap;">📅</span>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;" id="dash-zaman-filter">
+            <button class="btn btn-ghost btn-sm" data-z="bugun" onclick="setDashZaman('bugun',this)">Bugün</button>
+            <button class="btn btn-ghost btn-sm" data-z="7" onclick="setDashZaman('7',this)">Son 1 Hafta</button>
+            <button class="btn btn-ghost btn-sm" data-z="14" onclick="setDashZaman('14',this)">Son 2 Hafta</button>
+            <button class="btn btn-ghost btn-sm" data-z="28" onclick="setDashZaman('28',this)">Son 4 Hafta</button>
+            <button class="btn btn-ghost btn-sm" data-z="ay" onclick="setDashZaman('ay',this)">Bu Ay</button>
+            <button class="btn btn-ghost btn-sm" data-z="2026" onclick="setDashZaman('2026',this)">2026</button>
+            <button class="btn btn-lime btn-sm" data-z="tumu" onclick="setDashZaman('tumu',this)">Tümü</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="kpi-row">
+        <div class="kpi" style="--kpi-color:var(--lime)">
+          <div class="kpi-accent"></div>
+          <span class="kpi-icon">🗓️</span>
+          <div style="display:flex;align-items:baseline;gap:4px;">
+            <div class="kpi-val" id="k-bugun">0</div>
+            <div style="font-size:16px;font-weight:700;color:var(--slate);">/<span id="k-hedef" style="cursor:pointer;" onclick="hedefDüzenle()" title="Hedefi düzenle">—</span></div>
+          </div>
+          <div class="kpi-label">Günlük Temizlik</div>
+          <div style="margin-top:8px;">
+            <div style="background:var(--ink3);border-radius:4px;height:5px;overflow:hidden;">
+              <div id="k-bugun-bar" style="height:100%;width:0%;background:var(--lime);border-radius:4px;transition:width 0.4s;"></div>
+            </div>
+            <div class="kpi-sub" id="k-bugun-sub" style="margin-top:4px;">hedef belirlenmedi</div>
+          </div>
+        </div>
+        <div class="kpi" style="--kpi-color:var(--purple)">
+          <div class="kpi-accent"></div>
+          <span class="kpi-icon">📆</span>
+          <div style="display:flex;align-items:baseline;gap:4px;">
+            <div class="kpi-val" id="k-yil">0</div>
+            <div style="font-size:16px;font-weight:700;color:var(--slate);">/<span id="k-yil-hedef" style="cursor:pointer;" onclick="yillikHedefDüzenle()" title="Yıllık hedefi düzenle">—</span></div>
+          </div>
+          <div class="kpi-label">Bu Yıl</div>
+          <div style="margin-top:8px;">
+            <div style="background:var(--ink3);border-radius:4px;height:5px;overflow:hidden;">
+              <div id="k-yil-bar" style="height:100%;width:0%;background:var(--purple);border-radius:4px;transition:width 0.4s;"></div>
+            </div>
+            <div class="kpi-sub" id="k-yil-sub" style="margin-top:4px;">hedef belirlenmedi</div>
+          </div>
+        </div>
+        <div class="kpi" style="--kpi-color:var(--amber)">
+          <div class="kpi-accent"></div>
+          <span class="kpi-icon">⭐</span>
+          <div class="kpi-val" id="k-avg">—</div>
+          <div class="kpi-label">Ort. Puan</div>
+          <div class="kpi-sub">😟 😐 😊 ölçeği</div>
+        </div>
+        <div class="kpi" style="--kpi-color:var(--red)">
+          <div class="kpi-accent"></div>
+          <span class="kpi-icon">⚠️</span>
+          <div class="kpi-val" id="k-eksik">0</div>
+          <div class="kpi-label">Temizlik Talebi</div>
+          <div class="kpi-sub">bekleyen talep</div>
+        </div>
+        <div class="kpi" style="--kpi-color:var(--cyan)">
+          <div class="kpi-accent"></div>
+          <span class="kpi-icon">⚡</span>
+          <div class="kpi-val" id="k-yanit">—</div>
+          <div class="kpi-label">Ort. Yanıt Süresi</div>
+          <div class="kpi-sub">talep → tamamlama</div>
+        </div>
+        <div class="kpi" style="--kpi-color:var(--cyan)">
+          <div class="kpi-accent"></div>
+          <span class="kpi-icon">📋</span>
+          <div style="display:flex;align-items:baseline;gap:4px;">
+            <div class="kpi-val" id="k-plan-tamam">0</div>
+            <div style="font-size:16px;font-weight:700;color:var(--slate);">/<span id="k-plan-hedef">—</span></div>
+          </div>
+          <div class="kpi-label">Bugün Planı</div>
+          <div style="margin-top:8px;">
+            <div style="background:var(--ink3);border-radius:4px;height:5px;overflow:hidden;">
+              <div id="k-plan-bar" style="height:100%;width:0%;background:var(--cyan);border-radius:4px;transition:width 0.4s;"></div>
+            </div>
+            <div class="kpi-sub" id="k-plan-sub" style="margin-top:4px;">plan girilmemiş</div>
+          </div>
+        </div>
+        <div class="kpi" style="--kpi-color:var(--slate2)">
+          <div class="kpi-accent"></div>
+          <span class="kpi-icon">🚻</span>
+          <div class="kpi-val" id="k-wc">0</div>
+          <div class="kpi-label">Tuvalet</div>
+          <div class="kpi-sub">toplam kayıtlı</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">🕐 Son Temizlik Kayıtları</div>
+          </div>
+          <div class="scroll" style="max-height:320px;">
+            <div id="dash-recent"><div class="empty"><div class="empty-icon">📋</div><div class="empty-text">Henüz kayıt yok</div></div></div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">⚠️ Temizlik Talepleri</div>
+            <button class="btn btn-green btn-sm" onclick="hepsiniTamamla()">Tümünü Kapat</button>
+          </div>
+          <div class="scroll" style="max-height:320px;">
+            <div id="dash-notif"><div class="empty"><div class="empty-icon">✅</div><div class="empty-text">Bekleyen uyarı yok</div></div></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- KAYIT FORMU -->
+    <div class="page" id="pg-kayit">
+      <div class="sec-title">Temizlik Kaydı</div>
+      <div class="sec-sub">Personel bilgisi, tuvalet seçimi ve kontrol listesi</div>
+
+      <!-- QR ile gelen personel bilgisi -->
+      <div id="qr-personel-info" style="display:none; margin-bottom:16px;">
+        <div class="panel" style="border-color:var(--lime);">
+          <div class="panel-body" style="display:flex; align-items:center; gap:12px; padding:14px 20px;">
+            <span style="font-size:22px;">📱</span>
+            <div>
+              <div style="font-size:13px; font-weight:700; color:var(--lime)">QR Kod ile Giriş Yapıldı</div>
+              <div style="font-size:12px; color:var(--slate);" id="qr-personel-text">—</div>
+            </div>
+            <button class="btn btn-ghost btn-sm" style="margin-left:auto;" onclick="clearQrGiris()">✕ Temizle</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <!-- SOL SÜTUN -->
+        <div>
+          <div class="panel mb20">
+            <div class="panel-header"><div class="panel-title">👤 Personel & Yer</div></div>
+            <div class="panel-body">
+              <div class="form-group">
+                <label class="form-label">Personel Adı</label>
+                <div style="display:flex; gap:8px;">
+                  <select class="form-select" id="f-ad" style="flex:1;">
+                    <option value="">— Personel seçin —</option>
+                  </select>
+                  <button class="btn btn-ghost" onclick="openQrScan()" title="QR ile giriş">📱</button>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Tuvalet</label>
+                <select class="form-select" id="f-wc">
+                  <option value="">— Seçin —</option>
+                </select>
+              </div>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+                <div class="form-group">
+                  <label class="form-label">Tarih & Saat</label>
+                  <input type="datetime-local" class="form-input" id="f-saat">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Temizlik Türü</label>
+                  <select class="form-select" id="f-tur">
+                    <option value="rutin">Rutin</option>
+                    <option value="talep">Talep Üzerine</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SAĞ SÜTUN -->
+        <div>
+          <div class="panel mb20">
+            <div class="panel-header"><div class="panel-title">✅ Kontrol Listesi</div></div>
+            <div class="panel-body">
+              <div class="task-list" id="task-list"></div>
+            </div>
+          </div>
+
+          <div class="panel mb20">
+            <div class="panel-header"><div class="panel-title">📷 Fotoğraflar</div></div>
+            <div class="panel-body">
+              <div id="foto-onizleme" style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px;"></div>
+              <label style="display:flex;align-items:center;gap:10px;padding:12px;border:2px dashed var(--line2);border-radius:10px;cursor:pointer;color:var(--slate);font-size:13px;transition:border-color 0.2s;" onmouseover="this.style.borderColor='var(--lime)'" onmouseout="this.style.borderColor='var(--line2)'">
+                <span style="font-size:24px;">📎</span>
+                <span>Fotoğraf eklemek için tıklayın veya sürükleyin</span>
+                <input type="file" accept="image/*" multiple style="display:none;" onchange="fotoEkle(this)">
+              </label>
+            </div>
+          </div>
+
+          <div class="panel mb20">
+            <div class="panel-header"><div class="panel-title">🔧 Arıza Bildirimi</div></div>
+            <div class="panel-body">
+              <label class="form-label" style="margin-bottom:6px;">Arıza veya hasar varsa açıklayın</label>
+              <textarea id="f-ariza" class="form-textarea" placeholder="Örn: Klozet sifonu çalışmıyor, kapı kilidi bozuk..." style="min-height:80px;width:100%;"></textarea>
+            </div>
+          </div>
+
+          <button class="btn btn-lime btn-full" onclick="saveKayit()">💾 Kaydı Tamamla</button>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- DEĞERLENDİRME SAYFASI -->
+    <div class="page" id="pg-degerlendirme">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+        <div class="sec-title" style="margin-bottom:0;">Değerlendirme</div>
+        <img src="data:image/png;base64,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" style="height:32px;object-fit:contain;">
+      </div>
+      <div class="sec-sub">QR kod ile giriş yapıldıktan sonra puan verin veya temizlik talebi oluşturun</div>
+
+      <!-- QR ile gelen tuvalet bilgisi -->
+      <div id="dg-qr-info" style="display:none; margin-bottom:16px;">
+        <div class="panel" style="border-color:var(--lime);">
+          <div class="panel-body" style="display:flex; align-items:center; gap:12px; padding:14px 20px;">
+            <span style="font-size:22px;">📱</span>
+            <div>
+              <div style="font-size:13px; font-weight:700; color:var(--lime)">QR Kod ile Giriş</div>
+              <div style="font-size:12px; color:var(--slate);" id="dg-qr-text">—</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <!-- SOL: PUANLAMA -->
+        <div>
+          <div class="panel mb20">
+            <div class="panel-header"><div class="panel-title">😊 Temizlik Puanı</div></div>
+            <div class="panel-body">
+              <label class="form-label">Puan Seç</label>
+              <div class="face-row" id="face-row">
+                <div class="face-btn" data-v="1" onclick="selectFace(1)">
+                  <span class="face-emoji">😟</span>
+                  <span class="face-lbl">Kötü</span>
+                </div>
+                <div class="face-btn" data-v="2" onclick="selectFace(2)">
+                  <span class="face-emoji">😐</span>
+                  <span class="face-lbl">Orta</span>
+                </div>
+                <div class="face-btn" data-v="3" onclick="selectFace(3)">
+                  <span class="face-emoji">😊</span>
+                  <span class="face-lbl">İyi</span>
+                </div>
+              </div>
+              <div class="face-caption" id="star-cap">Bir değerlendirme seçin</div>
+              <button class="btn btn-lime btn-full" style="margin-top:16px;" onclick="saveDegerlendirme()">⭐ Değerlendirmeyi Kaydet</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- SAĞ: TEMİZLİK TALEBİ -->
+        <div>
+          <div class="panel mb20">
+            <div class="panel-header">
+              <div class="panel-title">📦 Temizlik Talebi</div>
+            </div>
+            <div class="panel-body">
+              <label class="form-label" style="margin-bottom:10px;">Talep Konusunu Seç</label>
+              <div class="prod-grid" id="prod-grid"></div>
+              <button class="btn btn-lime btn-full" style="margin-top:16px;" onclick="saveUrunBildirim()">🧹 Talep Gönder</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BEKLEYEN TALEPLER -->
+      <div class="panel" id="dg-talepler-panel" style="display:none; margin-top:4px;">
+        <div class="panel-header">
+          <div class="panel-title">🔔 Bu Tuvalete Ait Bekleyen Talepler</div>
+        </div>
+        <div class="panel-body" id="dg-talepler-body"></div>
+      </div>
+    </div>
+
+    <!-- TEMİZLİKÇİLER -->
+    <div class="page" id="pg-personeller">
+      <div class="row-between mb20">
+        <div>
+          <div class="sec-title">Temizlikçi Profilleri</div>
+          <div class="sec-sub" style="margin-bottom:0;">Personel bilgileri ve tuvalet atamaları</div>
+        </div>
+        <button class="btn btn-lime" onclick="openPersonelModal()">+ Temizlikçi Ekle</button>
+      </div>
+      <div class="wc-grid" id="personel-grid">
+        <div class="empty" style="grid-column:1/-1"><div class="empty-icon">👤</div><div class="empty-text">Henüz temizlikçi eklenmemiş</div></div>
+      </div>
+    </div>
+
+    <!-- TUVALETLER -->
+    <div class="page" id="pg-tuvaletler">
+      <div class="row-between mb20">
+        <div>
+          <div class="sec-title">Tuvalet Yönetimi</div>
+          <div class="sec-sub" style="margin-bottom:0;">Ofis tuvaletlerini ekle ve izle</div>
+        </div>
+        <button class="btn btn-lime" onclick="openWcModal()">+ Tuvalet Ekle</button>
+      </div>
+      <div class="wc-grid" id="wc-grid">
+        <div class="empty" style="grid-column:1/-1"><div class="empty-icon">🚻</div><div class="empty-text">Henüz tuvalet eklenmemiş</div></div>
+      </div>
+    </div>
+
+    <!-- GEÇMİŞ -->
+    <div class="page" id="pg-gecmis">
+      <div class="row-between mb20">
+        <div>
+          <div class="sec-title">Temizlik Geçmişi</div>
+          <div class="sec-sub" style="margin-bottom:0;">Tüm kayıtlar</div>
+        </div>
+        <div class="row">
+          <select class="form-select" id="flt-wc" onchange="renderGecmis()" style="width:180px;">
+            <option value="">Tüm Tuvaletler</option>
+          </select>
+          <select class="form-select" id="flt-puan" onchange="renderGecmis()" style="width:140px;">
+            <option value="">Tüm Puanlar</option>
+            <option value="3">😊 İyi</option>
+            <option value="2">😐 Orta</option>
+            <option value="1">😟 Kötü</option>
+          </select>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="scroll" style="max-height:600px; overflow-x:auto;">
+          <table class="tbl" id="hist-tbl">
+            <thead>
+              <tr>
+                <th>Tarih / Saat</th>
+                <th>Personel</th>
+                <th>Tuvalet</th>
+                <th>Tür</th>
+                <th>Puan</th>
+                <th>Temizlik Talebi</th>
+                <th>Kontrol</th>
+                <th>📷</th>
+                <th>🔧 Arıza</th>
+              </tr>
+            </thead>
+            <tbody id="hist-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- BİLDİRİMLER -->
+    <div class="page" id="pg-bildirimler">
+      <div class="row-between mb20">
+        <div>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+            <div class="sec-title" style="margin-bottom:0;">Temizlik Talepleri</div>
+            <img src="data:image/png;base64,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" style="height:28px;object-fit:contain;">
+          </div>
+          <div class="sec-sub" style="margin-bottom:0;">Bekleyen temizlik talepleri</div>
+        </div>
+        <button class="btn btn-green" onclick="hepsiniTamamla()">✅ Tümünü Kapat</button>
+      </div>
+      <div id="notif-body"></div>
+    </div>
+
+    <!-- TEMİZLİK PLANI -->
+    <div class="page" id="pg-plan">
+      <div class="row-between mb20">
+        <div>
+          <div class="sec-title">📅 Temizlik Planı</div>
+          <div class="sec-sub" style="margin-bottom:0;">Haftalık tuvalet temizlik takvimi</div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <button class="btn btn-ghost btn-sm" onclick="planHaftaDegistir(-1)">‹ Önceki</button>
+          <span id="plan-hafta-label" style="font-size:13px;font-weight:700;white-space:nowrap;"></span>
+          <button class="btn btn-ghost btn-sm" onclick="planHaftaDegistir(1)">Sonraki ›</button>
+          <button class="btn btn-ghost btn-sm" onclick="planBuHafta()">Bu Hafta</button>
+          <button class="btn btn-lime btn-sm" onclick="savePlan()">💾 Kaydet</button>
+        </div>
+      </div>
+
+      <!-- Bugünün durumu -->
+      <div class="panel mb20" id="plan-bugun-durum">
+        <div class="panel-body" id="plan-bugun-body">
+          <div class="empty"><div class="empty-icon">📊</div><div class="empty-text">Plan yükleniyor...</div></div>
+        </div>
+      </div>
+
+      <!-- Takvim tablosu -->
+      <div class="panel">
+        <div style="overflow-x:auto;">
+          <table style="width:100%;border-collapse:collapse;min-width:700px;" id="plan-takvim"></table>
+        </div>
+      </div>
+    </div>
+
+    <!-- QR KODLAR -->
+    <div class="page" id="pg-qr">
+      <div class="sec-title">QR Kodlar</div>
+      <div class="sec-sub">Her tuvalet için benzersiz QR kodu. Temizlikçiler bu kodu okutarak hızlı giriş yapabilir.</div>
+      <div class="qr-grid" id="qr-grid">
+        <div class="empty" style="grid-column:1/-1"><div class="empty-icon">📱</div><div class="empty-text">Önce tuvalet ekleyin</div></div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+</div><!-- /shell -->
+
+<!-- MODAL: Tuvalet Ekle -->
+<!-- MODAL: Temizlikçi Ekle/Düzenle -->
+<div class="modal-bg" id="personel-modal">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title" id="personel-modal-title">👤 Temizlikçi Ekle</div>
+      <div class="modal-x" onclick="closeM('personel-modal')">✕</div>
+    </div>
+    <input type="hidden" id="pm-id">
+    <div class="form-group">
+      <label class="form-label">Ad Soyad *</label>
+      <input type="text" class="form-input" id="pm-ad" placeholder="örn: Ayşe Kaya">
+    </div>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+      <div class="form-group">
+        <label class="form-label">Telefon</label>
+        <input type="text" class="form-input" id="pm-tel" placeholder="05xx xxx xx xx">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Vardiya</label>
+        <select class="form-select" id="pm-vardiya">
+          <option value="sabah">🌅 Sabah</option>
+          <option value="ogle">☀️ Öğle</option>
+          <option value="aksam">🌆 Akşam</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Atanan Tuvaletler</label>
+      <div id="pm-wc-list" style="display:flex; flex-direction:column; gap:6px; max-height:200px; overflow-y:auto;"></div>
+    </div>
+    <div class="sep"></div>
+    <div style="display:flex; gap:10px;">
+      <button class="btn btn-ghost" style="flex:1" onclick="closeM('personel-modal')">İptal</button>
+      <button class="btn btn-lime" style="flex:1" onclick="savePersonel()">Kaydet</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="wc-modal">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title">🚻 Tuvalet Ekle</div>
+      <div class="modal-x" onclick="closeM('wc-modal')">✕</div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Tuvalet Adı *</label>
+      <input type="text" class="form-input" id="m-isim" placeholder="örn: Kat 2 — Kadın WC">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Konum</label>
+      <input type="text" class="form-input" id="m-konum" placeholder="örn: Merdiven yanı, doğu kanat">
+    </div>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+      <div class="form-group">
+        <label class="form-label">Kat</label>
+        <input type="text" class="form-input" id="m-kat" placeholder="örn: Kat 2">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Cinsiyet</label>
+        <select class="form-select" id="m-tip">
+          <option value="karisik">Karma</option>
+          <option value="kadin">Kadın</option>
+          <option value="erkek">Erkek</option>
+          <option value="engelli">Engelli</option>
+        </select>
+      </div>
+    </div>
+    <div class="sep"></div>
+    <div style="display:flex; gap:10px;">
+      <button class="btn btn-ghost" style="flex:1" onclick="closeM('wc-modal')">İptal</button>
+      <button class="btn btn-lime" style="flex:1" onclick="addWc()">Kaydet</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Plan Tuvalet Seçimi -->
+<div class="modal-bg" id="plan-wc-modal">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title">🚻 Tuvalet Ekle</div>
+      <div class="modal-x" onclick="closeM('plan-wc-modal')">✕</div>
+    </div>
+    <div style="max-height:55vh;overflow-y:auto;" id="plan-wc-liste"></div>
+    <div style="margin-top:16px;text-align:right;">
+      <button class="btn btn-ghost btn-sm" onclick="closeM('plan-wc-modal')">Kapat</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: QR Tarayıcı / Tuvalet Seçimi -->
+<div class="modal-bg" id="qr-modal">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title">📱 QR ile Giriş</div>
+      <div class="modal-x" onclick="closeM('qr-modal'); stopCam()">✕</div>
+    </div>
+
+    <div id="qr-cam-area">
+      <div id="qr-video-wrap" style="margin-bottom:12px; position:relative;">
+        <video id="qr-video" autoplay playsinline muted></video>
+        <div class="qr-corner tl"></div>
+        <div class="qr-corner tr"></div>
+        <div class="qr-corner bl"></div>
+        <div class="qr-corner br"></div>
+      </div>
+      <div id="qr-status" style="text-align:center; font-size:13px; color:var(--slate); margin-bottom:12px;">📷 Kamera açılıyor...</div>
+    </div>
+
+    <div class="sep"></div>
+    <div style="font-size:12px; color:var(--slate); margin-bottom:12px; text-align:center;">— veya manuel seçim —</div>
+
+    <div class="form-group">
+      <label class="form-label">Tuvalet</label>
+      <select class="form-select" id="qr-manuel-wc">
+        <option value="">— Tuvalet seçin —</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">İşlem</label>
+      <select class="form-select" id="qr-manuel-action">
+        <option value="kayit">✏️ Temizlik Kaydı</option>
+        <option value="degerlendirme">😊 Değerlendirme</option>
+      </select>
+    </div>
+    <button class="btn btn-lime btn-full" onclick="qrManuelGiris()">✓ Devam Et</button>
+  </div>
+</div>
+
+<!-- TOASTS -->
+<div class="toast-wrap" id="toasts"></div>
+
+<script>
+// ─── STATE ───────────────────────────────────────────
+let S = {
+  tuvaletler: [],
+  kayitlar: [],
+  bildirimler: [],
+  personeller: [],
+  dashPersonel: '',
+  plan: { sabah: [], ogle: [], aksam: [] },
+  wcPlan: [],
+  gunlukHedef: 0,
+  yillikHedef: 0,
+  dashZaman: 'tumu',
+  id: 1,
+  seciliPuan: 0,
+  qrPersonel: null,
+  qrWcId: null,
+};
+
+const URUNLER = [
+  { k: 'genel',    e: '🧹', l: 'Genel Temizlik'       },
+  { k: 'dezenfek', e: '🧪', l: 'Dezenfeksiyon'        },
+  { k: 'sabun',    e: '🧴', l: 'Sabun Bitti'          },
+  { k: 'kagit',    e: '🧻', l: 'Kağıt Bitti'          },
+  { k: 'klozet',   e: '🚽', l: 'Klozet Örtüsü Bitti'  },
+  { k: 'koku',     e: '💨', l: 'Kötü Koku'            },
+  { k: 'ariza',    e: '🔧', l: 'Arıza / Hasar'        },
+  { k: 'diger',    e: '📝', l: 'Diğer'                },
+];
+
+const KONTROLLER = [
+  'Zemin temiz ve kuru',
+  'Klozet dezenfekte edildi',
+  'Lavabo ve musluk temizlendi',
+  'Musluk ve sifon kontrolü yapıldı',
+  'Ayna temizlendi',
+  'Çöp kutusu boşaltıldı',
+  'Kapı kolu dezenfekte edildi',
+  'Havalandırma çalışıyor',
+];
+
+const PUAN = ['', 'Kötü 😟', 'Orta 😐', 'İyi 😊'];
+const PUAN_COLOR = ['', 'var(--red)', 'var(--amber)', 'var(--green)'];
+const TUR_LBL = { rutin: 'Rutin', talep: 'Talep Üzerine' };
+const TIP_ICON = { kadin: '♀️', erkek: '♂️', karisik: '🚻', engelli: '♿' };
+
+// ─── PERSIST ──────────────────────────────────────────
+const STORAGE_KEY = 'warmhaus_temizlik';
+
+function load() {
+  try {
+    // Önce sabit key'den yükle
+    const d = localStorage.getItem(STORAGE_KEY);
+    if (d) {
+      const parsed = JSON.parse(d);
+      S = { ...S, ...parsed };
+      return;
+    }
+    // Eski versiyonlu key'lerden migrate et (veri varsa taşı)
+    const eskiKeyler = Object.keys(localStorage).filter(k => k.startsWith('ctrack_v'));
+    if (eskiKeyler.length) {
+      eskiKeyler.sort(); // en son versiyonu al
+      const enSon = eskiKeyler[eskiKeyler.length - 1];
+      const eskiVeri = localStorage.getItem(enSon);
+      if (eskiVeri) {
+        const parsed = JSON.parse(eskiVeri);
+        S = { ...S, ...parsed };
+        // Yeni key'e kaydet, eski key'leri temizle
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(S));
+        eskiKeyler.forEach(k => localStorage.removeItem(k));
+      }
+    }
+  } catch(e) {}
+}
+
+function save() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(S)); } catch(e) {}
+}
+
+// ─── CLOCK ────────────────────────────────────────────
+function tick() {
+  const n = new Date();
+  document.getElementById('clk').textContent = n.toLocaleTimeString('tr-TR');
+  document.getElementById('clk-date').textContent = n.toLocaleDateString('tr-TR', { weekday:'short', day:'2-digit', month:'short' });
+}
+setInterval(tick, 1000); tick();
+
+// ─── NAV ──────────────────────────────────────────────
+const PAGE_TITLES = {
+  dashboard: 'Dashboard',
+  kayit: 'Temizlik Kaydı',
+  degerlendirme: 'Değerlendirme',
+  personeller: 'Temizlikçi Profilleri',
+  tuvaletler: 'Tuvalet Yönetimi',
+  gecmis: 'Temizlik Geçmişi',
+  bildirimler: 'Bildirimler',
+  qr: 'QR Kodlar',
+  plan: 'Temizlik Planı',
+};
+
+function goPage(id, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('pg-' + id).classList.add('active');
+  if (btn) btn.classList.add('active');
+  else {
+    document.querySelectorAll('.nav-item').forEach(n => {
+      if (n.textContent.includes(PAGE_TITLES[id]?.slice(0,6) || '___')) n.classList.add('active');
+    });
+  }
+  document.getElementById('topbar-title').textContent = PAGE_TITLES[id] || '';
+  // Close sidebar on mobile
+  if (window.innerWidth < 900) {
+    document.getElementById('sidebar').classList.remove('open');
+    const ov = document.getElementById('sb-overlay');
+    if (ov) ov.remove();
+  }
+
+  // Page-specific inits
+  if (id === 'kayit') initForm();
+  if (id === 'degerlendirme') initDegerlendirme();
+  if (id === 'personeller') renderPersoneller();
+  if (id === 'gecmis') renderGecmis();
+  if (id === 'bildirimler') renderBildirimler();
+  if (id === 'tuvaletler') renderWcGrid();
+  if (id === 'dashboard') renderDash();
+  if (id === 'qr') renderQrGrid();
+  if (id === 'plan') initPlan();
+}
+
+function toggleSidebar() {
+  const sb = document.getElementById('sidebar');
+  sb.classList.toggle('open');
+  if (window.innerWidth >= 900) return;
+  // Overlay — sadece mobilde
+  let ov = document.getElementById('sb-overlay');
+  if (sb.classList.contains('open')) {
+    if (!ov) {
+      ov = document.createElement('div');
+      ov.id = 'sb-overlay';
+      ov.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.35);z-index:49;';
+      ov.onclick = () => { sb.classList.remove('open'); ov.remove(); };
+      document.body.appendChild(ov);
+    }
+  } else if (ov) {
+    ov.remove();
+  }
+}
+
+// ─── TOAST ────────────────────────────────────────────
+function toast(msg, type = 'ok') {
+  const icons = { ok: '✅', warn: '⚠️', err: '❌' };
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  el.innerHTML = `<span>${icons[type]}</span>${msg}`;
+  document.getElementById('toasts').appendChild(el);
+  setTimeout(() => el.remove(), 3200);
+}
+
+// ─── MODAL ────────────────────────────────────────────
+function openWcModal() { document.getElementById('wc-modal').classList.add('open'); }
+function closeM(id) { document.getElementById(id).classList.remove('open'); }
+
+// ─── EMOJI FACE RATING ────────────────────────────────
+function initFaces() {
+  S.seciliPuan = 0;
+  document.getElementById('star-cap').textContent = 'Bir değerlendirme seçin';
+  document.getElementById('star-cap').style.color = 'var(--slate)';
+  document.querySelectorAll('.face-btn').forEach(b => b.className = 'face-btn');
+}
+
+function selectFace(v) {
+  S.seciliPuan = v;
+  document.querySelectorAll('.face-btn').forEach(b => {
+    b.className = 'face-btn' + (parseInt(b.dataset.v) === v ? ` selected-${v}` : '');
+  });
+  const cap = document.getElementById('star-cap');
+  cap.textContent = PUAN[v];
+  cap.style.color = PUAN_COLOR[v];
+}
+
+// ─── KAYIT FORMU INIT ─────────────────────────────────
+function initForm() {
+  // Fotoğrafları sıfırla
+  kayitFotolar = [];
+  renderFotoOnizleme();
+  const arizaEl = document.getElementById('f-ariza');
+  if (arizaEl) arizaEl.value = '';
+
+  // Personel dropdown
+  const adSel = document.getElementById('f-ad');
+  const curAd = adSel.value;
+  adSel.innerHTML = '<option value="">— Personel seçin —</option>';
+  S.personeller.forEach(p => adSel.innerHTML += `<option value="${p.ad}" ${p.ad===curAd?'selected':''}>${p.ad}</option>`);
+
+  // WC dropdown
+  const sel = document.getElementById('f-wc');
+  sel.innerHTML = '<option value="">— Tuvalet seçin —</option>';
+  S.tuvaletler.forEach(t => sel.innerHTML += `<option value="${t.id}">${TIP_ICON[t.tip]||''} ${t.isim} — ${t.kat}</option>`);
+
+  // QR prefill
+  if (S.qrPersonel) {
+    document.getElementById('f-ad').value = S.qrPersonel;
+    document.getElementById('qr-personel-info').style.display = 'block';
+    document.getElementById('qr-personel-text').textContent = `${S.qrPersonel}${S.qrWcId ? ' — ' + (S.tuvaletler.find(t=>t.id==S.qrWcId)?.isim||'') : ''}`;
+  } else {
+    document.getElementById('qr-personel-info').style.display = 'none';
+  }
+
+  // QR'dan gelen tuvalet her durumda otomatik seçilsin
+  if (S.qrWcId) {
+    sel.value = String(S.qrWcId);
+  }
+
+  // Default time
+  const now = new Date();
+  document.getElementById('f-saat').value = new Date(now - now.getTimezoneOffset()*60000).toISOString().slice(0,16);
+
+  // Tasks
+  document.getElementById('task-list').innerHTML = KONTROLLER.map((k, i) => `
+    <div class="task-item" id="ti-${i}" onclick="toggleTask(${i})">
+      <div class="task-box" id="tb-${i}"></div>
+      <span class="task-text" id="tt-${i}">${k}</span>
+    </div>
+  `).join('');
+}
+
+function toggleProd(k) {
+  const cb = document.getElementById('ck-' + k);
+  const item = document.getElementById('pi-' + k);
+  const check = document.getElementById('pc-' + k);
+  cb.checked = !cb.checked;
+  item.classList.toggle('missing', cb.checked);
+  check.textContent = cb.checked ? '✕' : '';
+
+  // Arıza veya Diğer seçilince detay alanı aç/kapat
+  if (k === 'ariza' || k === 'diger') {
+    const detay = document.getElementById(k + '-detay-wrap');
+    if (detay) detay.style.display = cb.checked ? 'block' : 'none';
+    if (!cb.checked) {
+      const inp = document.getElementById(k + '-detay');
+      if (inp) inp.value = '';
+    }
+  }
+}
+
+function toggleTask(i) {
+  const item = document.getElementById('ti-' + i);
+  const box = document.getElementById('tb-' + i);
+  const text = document.getElementById('tt-' + i);
+  const done = !item.classList.contains('done');
+  item.classList.toggle('done', done);
+  box.textContent = done ? '✓' : '';
+}
+
+function clearQrGiris() {
+  S.qrPersonel = null; S.qrWcId = null;
+  document.getElementById('qr-personel-info').style.display = 'none';
+  document.getElementById('f-ad').value = '';
+}
+
+// ─── FOTOĞRAF ─────────────────────────────────────────
+let kayitFotolar = [];
+
+function fotoEkle(input) {
+  const files = Array.from(input.files);
+  files.forEach(file => {
+    const reader = new FileReader();
+    reader.onload = e => {
+      kayitFotolar.push(e.target.result);
+      renderFotoOnizleme();
+    };
+    reader.readAsDataURL(file);
+  });
+  input.value = '';
+}
+
+function fotoSil(idx) {
+  kayitFotolar.splice(idx, 1);
+  renderFotoOnizleme();
+}
+
+function renderFotoOnizleme() {
+  const el = document.getElementById('foto-onizleme');
+  if (!el) return;
+  if (!kayitFotolar.length) { el.innerHTML = ''; return; }
+  el.innerHTML = kayitFotolar.map((src, i) => `
+    <div style="position:relative;width:80px;height:80px;flex-shrink:0;">
+      <img src="${src}" style="width:80px;height:80px;object-fit:cover;border-radius:8px;border:2px solid var(--line);cursor:pointer;" onclick="fotoGoster('${src}')">
+      <button onclick="fotoSil(${i})" style="position:absolute;top:-6px;right:-6px;width:20px;height:20px;border-radius:50%;background:var(--red);color:#fff;border:none;cursor:pointer;font-size:11px;display:flex;align-items:center;justify-content:center;">✕</button>
+    </div>
+  `).join('');
+}
+
+function fotoGoster(src) {
+  const lb = document.createElement('div');
+  lb.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.88);z-index:9999;display:flex;align-items:center;justify-content:center;cursor:pointer;';
+  lb.innerHTML = `<img src="${src}" style="max-width:90vw;max-height:90vh;border-radius:10px;box-shadow:0 8px 40px rgba(0,0,0,0.5);">`;
+  lb.onclick = () => lb.remove();
+  document.body.appendChild(lb);
+}
+
+// ─── KAYIT KAYDET ─────────────────────────────────────
+function saveKayit() {
+  const ad = document.getElementById('f-ad').value.trim();
+  const wcId = document.getElementById('f-wc').value;
+  const saat = document.getElementById('f-saat').value;
+  const tur = document.getElementById('f-tur').value;
+
+  if (!ad) { toast('Personel adı giriniz!', 'warn'); return; }
+  if (!wcId) { toast('Tuvalet seçiniz!', 'warn'); return; }
+  if (!saat) { toast('Temizlik saati giriniz!', 'warn'); return; }
+
+  const kontroller = KONTROLLER.filter((_, i) => document.getElementById('ti-' + i)?.classList.contains('done'));
+  const wc = S.tuvaletler.find(t => t.id == wcId);
+
+  const kayit = {
+    id: S.id++, ad, wcId: parseInt(wcId), wcIsim: wc?.isim || '',
+    saat, tur, puan: 0, eksikler: [], kontroller, not: '',
+    ariza: document.getElementById('f-ariza')?.value.trim() || '',
+    fotolar: [...kayitFotolar],
+    ts: new Date().toISOString()
+  };
+
+  kayitFotolar = [];
+  renderFotoOnizleme();
+
+  S.kayitlar.unshift(kayit);
+  S.qrPersonel = null; S.qrWcId = null;
+  save();
+  toast('Temizlik kaydı kaydedildi!');
+
+  document.getElementById('f-ad').value = '';
+  initForm();
+  renderDash();
+  // Plan sayfası açıksa görev durumunu güncelle
+  if (document.getElementById('pg-plan')?.classList.contains('active')) renderPlan();
+}
+
+// ─── DEĞERLENDİRME INIT & KAYDET ─────────────────────
+function initDegerlendirme() {
+  // QR ile gelen tuvalet bilgisini göster
+  const qrInfo = document.getElementById('dg-qr-info');
+  const qrText = document.getElementById('dg-qr-text');
+  if (S.qrWcId && qrInfo && qrText) {
+    const wc = S.tuvaletler.find(t => t.id == S.qrWcId);
+    qrInfo.style.display = 'block';
+    qrText.textContent = wc ? `${TIP_ICON[wc.tip]||''} ${wc.isim} — ${wc.konum}, ${wc.kat}` : `Tuvalet #${S.qrWcId}`;
+  } else if (qrInfo) {
+    qrInfo.style.display = 'none';
+  }
+
+  // Ürün grid
+  const pg = document.getElementById('prod-grid');
+  if (pg) {
+    pg.innerHTML = URUNLER.map(u => `
+      <label class="prod-item" id="pi-${u.k}" onclick="toggleProd('${u.k}')">
+        <span class="prod-icon">${u.e}</span>
+        <span class="prod-label">${u.l}</span>
+        <div class="prod-check" id="pc-${u.k}"></div>
+        <input type="checkbox" id="ck-${u.k}">
+      </label>
+    `).join('');
+
+    // Arıza detay alanı
+    const existing = document.getElementById('ariza-detay-wrap');
+    if (!existing) {
+      const detayWrap = document.createElement('div');
+      detayWrap.id = 'ariza-detay-wrap';
+      detayWrap.style.cssText = 'display:none; margin-top:12px; grid-column:1/-1;';
+      detayWrap.innerHTML = `
+        <div style="background:var(--ink3);border:1px solid var(--line2);border-radius:10px;padding:12px 14px;">
+          <label style="font-size:12px;font-weight:700;color:var(--red);display:block;margin-bottom:6px;">🔧 Arıza / Hasar Detayı</label>
+          <textarea id="ariza-detay" class="form-textarea" placeholder="Lütfen arıza veya hasarı kısaca açıklayın..." style="min-height:80px;width:100%;"></textarea>
+        </div>`;
+      pg.appendChild(detayWrap);
+    }
+
+    // Diğer detay alanı
+    const existingDiger = document.getElementById('diger-detay-wrap');
+    if (!existingDiger) {
+      const digerWrap = document.createElement('div');
+      digerWrap.id = 'diger-detay-wrap';
+      digerWrap.style.cssText = 'display:none; margin-top:12px; grid-column:1/-1;';
+      digerWrap.innerHTML = `
+        <div style="background:var(--ink3);border:1px solid var(--line2);border-radius:10px;padding:12px 14px;">
+          <label style="font-size:12px;font-weight:700;color:var(--slate);display:block;margin-bottom:6px;">📝 Diğer — Detay</label>
+          <textarea id="diger-detay" class="form-textarea" placeholder="Lütfen sorunu kısaca açıklayın..." style="min-height:80px;width:100%;"></textarea>
+        </div>`;
+      pg.appendChild(digerWrap);
+    }
+  }
+
+  initFaces();
+
+  // Bekleyen talepleri göster
+  const panel = document.getElementById('dg-talepler-panel');
+  const body = document.getElementById('dg-talepler-body');
+  if (!panel || !body) return;
+
+  const wcId = S.qrWcId;
+  const wc = wcId ? S.tuvaletler.find(t => t.id == wcId) : null;
+  const bekleyen = S.bildirimler.filter(b => !b.done && (!wcId || b.wcIsim === wc?.isim));
+
+  if (bekleyen.length) {
+    panel.style.display = 'block';
+    body.innerHTML = bekleyen.map(b => `
+      <div style="display:flex; align-items:center; gap:14px; padding:10px 0; border-bottom:1px solid var(--line);">
+        <span style="font-size:22px;">${b.urun.split(' ')[0]}</span>
+        <div style="flex:1;">
+          <div style="font-size:13px; font-weight:700;">${b.urun}</div>
+          <div style="font-size:11px; color:var(--slate);">🕐 ${new Date(b.ts).toLocaleString('tr-TR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</div>
+        </div>
+        <button class="btn btn-green btn-sm" onclick="talepTamamlaDg(${b.id})">✓ Tamamla</button>
+      </div>
+    `).join('');
+  } else {
+    panel.style.display = 'none';
+  }
+}
+
+function talepTamamlaDg(id) {
+  const b = S.bildirimler.find(x => x.id === id);
+  if (b) { b.done = true; b.doneTs = new Date().toISOString(); }
+  save();
+  toast('Talep tamamlandı! ✅');
+  updateBadge();
+  renderDash();
+  initDegerlendirme();
+}
+
+function saveDegerlendirme() {
+  if (!S.seciliPuan) { toast('Puan seçiniz!', 'warn'); return; }
+
+  const wcId = S.qrWcId;
+  const wc = wcId ? S.tuvaletler.find(t => t.id == wcId) : null;
+
+  const sonKayit = S.kayitlar.find(k => (!wcId || k.wcId == wcId) && k.puan === 0);
+  if (sonKayit) {
+    sonKayit.puan = S.seciliPuan;
+  } else {
+    S.kayitlar.unshift({
+      id: S.id++,
+      ad: 'QR Değerlendirme',
+      wcId: wcId || 0, wcIsim: wc?.isim || '—',
+      saat: new Date().toISOString().slice(0,16),
+      tur: 'talep', puan: S.seciliPuan, eksikler: [], kontroller: [], not: '',
+      ts: new Date().toISOString()
+    });
+  }
+
+  save();
+  toast('Değerlendirme kaydedildi!');
+  initDegerlendirme();
+  renderDash();
+  renderWcGrid();
+}
+
+function saveUrunBildirim() {
+  const eksikler = URUNLER.filter(u => document.getElementById('ck-' + u.k)?.checked).map(u => `${u.e} ${u.l}`);
+  if (!eksikler.length) { toast('En az bir konu seçiniz!', 'warn'); return; }
+
+  const wcId = S.qrWcId;
+  const wc = wcId ? S.tuvaletler.find(t => t.id == wcId) : null;
+  const saat = new Date().toISOString().slice(0,16);
+  const arizaDetay = document.getElementById('ariza-detay')?.value.trim() || '';
+  const digerDetay = document.getElementById('diger-detay')?.value.trim() || '';
+
+  eksikler.forEach(urun => {
+    const detay = urun.includes('Arıza') ? arizaDetay : urun.includes('Diğer') ? digerDetay : '';
+    S.bildirimler.push({
+      id: S.id++, wcIsim: wc?.isim || '—',
+      urun, detay, saat, done: false, ts: new Date().toISOString()
+    });
+  });
+
+  save();
+  toast(`${eksikler.length} temizlik talebi gönderildi`, 'warn');
+  updateBadge();
+  renderDash();
+  initDegerlendirme();
+}
+
+// ─── TEMİZLİKÇİLER ───────────────────────────────────
+const VARDIYA_LBL = { sabah: '🌅 Sabah', ogle: '☀️ Öğle', aksam: '🌆 Akşam' };
+const AVATAR_COLORS = ['#16a34a','#0284c7','#d97706','#e11d48','#7c3aed','#0891b2','#be185d','#15803d'];
+
+function avatarHarf(ad) {
+  return ad.split(' ').map(s => s[0]).join('').slice(0,2).toUpperCase();
+}
+
+function avatarRenk(id) {
+  return AVATAR_COLORS[id % AVATAR_COLORS.length];
+}
+
+function renderPersoneller() {
+  const grid = document.getElementById('personel-grid');
+  if (!S.personeller.length) {
+    grid.innerHTML = `<div class="empty" style="grid-column:1/-1"><div class="empty-icon">👤</div><div class="empty-text">Henüz temizlikçi eklenmemiş</div></div>`;
+    return;
+  }
+  grid.innerHTML = S.personeller.map(p => {
+    const atananWcler = S.tuvaletler.filter(t => (p.wcIds||[]).includes(t.id));
+    const sonKayit = S.kayitlar.find(k => k.ad === p.ad);
+    const sonZaman = sonKayit ? new Date(sonKayit.ts).toLocaleString('tr-TR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}) : null;
+    return `
+    <div class="wc-card" style="--wc-color:${avatarRenk(p.id)}">
+      <div class="wc-status-bar"></div>
+      <div style="display:flex; align-items:center; gap:14px; margin-bottom:14px;">
+        <div style="width:48px;height:48px;border-radius:50%;background:${avatarRenk(p.id)};display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:800;color:#fff;flex-shrink:0;">${avatarHarf(p.ad)}</div>
+        <div style="flex:1;min-width:0;">
+          <div style="font-size:15px;font-weight:800;margin-bottom:2px;">${p.ad}</div>
+          <div style="font-size:12px;color:var(--slate);">${VARDIYA_LBL[p.vardiya]||''}${p.tel ? ' · 📞 '+p.tel : ''}</div>
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="editPersonel(${p.id})" title="Düzenle">✏️</button>
+      </div>
+      <div style="font-size:11px;font-weight:700;color:var(--slate);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:8px;">Atanan Tuvaletler</div>
+      ${atananWcler.length
+        ? atananWcler.map(t => `<div style="display:flex;align-items:center;gap:8px;padding:6px 10px;background:var(--ink3);border-radius:8px;margin-bottom:6px;font-size:13px;">${TIP_ICON[t.tip]||'🚻'} <span style="font-weight:600;">${t.isim}</span> <span style="color:var(--slate);font-size:11px;margin-left:auto;">${t.kat}</span></div>`).join('')
+        : `<div style="font-size:12px;color:var(--slate);font-style:italic;">Atanmış tuvalet yok</div>`
+      }
+      <div class="wc-footer" style="margin-top:12px;">
+        <div style="font-size:11px;color:var(--slate);">${sonZaman ? '🕐 Son kayıt: '+sonZaman : 'Henüz kayıt yok'}</div>
+        <button class="btn btn-red btn-sm" onclick="deletePersonel(${p.id})">Sil</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function openPersonelModal(personel) {
+  const wcs = S.tuvaletler;
+  document.getElementById('pm-wc-list').innerHTML = wcs.length
+    ? wcs.map(t => `
+        <label class="task-item" style="cursor:pointer;">
+          <input type="checkbox" id="pmwc-${t.id}" value="${t.id}" style="margin-right:2px;" ${personel && (personel.wcIds||[]).includes(t.id) ? 'checked' : ''}>
+          <span style="font-size:14px;">${TIP_ICON[t.tip]||'🚻'}</span>
+          <span style="font-size:13px;font-weight:500;">${t.isim}</span>
+          <span style="font-size:11px;color:var(--slate);margin-left:auto;">${t.kat}</span>
+        </label>`).join('')
+    : `<div style="font-size:12px;color:var(--slate);">Önce tuvalet ekleyin</div>`;
+
+  document.getElementById('pm-id').value = personel?.id || '';
+  document.getElementById('pm-ad').value = personel?.ad || '';
+  document.getElementById('pm-tel').value = personel?.tel || '';
+  document.getElementById('pm-vardiya').value = personel?.vardiya || 'sabah';
+  document.getElementById('personel-modal-title').textContent = personel ? '✏️ Temizlikçi Düzenle' : '👤 Temizlikçi Ekle';
+  document.getElementById('personel-modal').classList.add('open');
+}
+
+function editPersonel(id) {
+  const p = S.personeller.find(x => x.id === id);
+  if (p) openPersonelModal(p);
+}
+
+function savePersonel() {
+  const ad = document.getElementById('pm-ad').value.trim();
+  if (!ad) { toast('Ad Soyad giriniz!', 'warn'); return; }
+
+  const wcIds = S.tuvaletler
+    .filter(t => document.getElementById('pmwc-' + t.id)?.checked)
+    .map(t => t.id);
+
+  const existing = document.getElementById('pm-id').value;
+  if (existing) {
+    const p = S.personeller.find(x => x.id == existing);
+    if (p) { p.ad = ad; p.tel = document.getElementById('pm-tel').value.trim(); p.vardiya = document.getElementById('pm-vardiya').value; p.wcIds = wcIds; }
+  } else {
+    S.personeller.push({
+      id: S.id++,
+      ad,
+      tel: document.getElementById('pm-tel').value.trim(),
+      vardiya: document.getElementById('pm-vardiya').value,
+      wcIds,
+    });
+  }
+
+  save();
+  closeM('personel-modal');
+  toast('Temizlikçi kaydedildi!');
+  renderPersoneller();
+}
+
+function deletePersonel(id) {
+  S.personeller = S.personeller.filter(p => p.id !== id);
+  save();
+  renderPersoneller();
+  toast('Temizlikçi silindi', 'warn');
+}
+
+// ─── TUVALET ──────────────────────────────────────────
+function addWc() {
+  const isim = document.getElementById('m-isim').value.trim();
+  if (!isim) { toast('Tuvalet adı giriniz!', 'warn'); return; }
+
+  S.tuvaletler.push({
+    id: S.id++,
+    isim,
+    konum: document.getElementById('m-konum').value.trim() || 'Belirtilmedi',
+    kat: document.getElementById('m-kat').value.trim() || 'Belirtilmedi',
+    tip: document.getElementById('m-tip').value,
+  });
+
+  save();
+  closeM('wc-modal');
+  toast('Tuvalet eklendi!');
+  ['m-isim','m-konum','m-kat'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('m-tip').value = 'karisik';
+  renderWcGrid();
+  if (document.getElementById('pg-qr')?.classList.contains('active')) renderQrGrid();
+}
+
+function renderWcGrid() {
+  const grid = document.getElementById('wc-grid');
+  if (!S.tuvaletler.length) {
+    grid.innerHTML = `<div class="empty" style="grid-column:1/-1"><div class="empty-icon">🚻</div><div class="empty-text">Henüz tuvalet eklenmemiş</div></div>`;
+    return;
+  }
+  grid.innerHTML = S.tuvaletler.map(t => {
+    const ks = S.kayitlar.filter(k => k.wcId === t.id);
+    const last = ks[0];
+    const avg = ks.length ? (ks.reduce((s,k) => s+k.puan,0)/ks.length).toFixed(1) : null;
+    const eksik = S.bildirimler.filter(b => b.wcIsim === t.isim && !b.done).length;
+
+    let color = 'var(--slate2)';
+    let statusLabel = 'Kayıt Yok';
+    let statusCls = 'bg-slate';
+    if (avg >= 3) { color='var(--green)'; statusLabel='İyi 😊'; statusCls='bg-green'; }
+    else if (avg >= 2) { color='var(--amber)'; statusLabel='Orta 😐'; statusCls='bg-amber'; }
+    else if (avg) { color='var(--red)'; statusLabel='Kötü 😟'; statusCls='bg-red'; }
+    const faceIdx = avg ? Math.round(avg) - 1 : -1;
+    const FACE_EMOJIS_WC = ['😟','😐','😊'];
+    const faceDisp = faceIdx >= 0 ? `<span style="font-size:28px;">${FACE_EMOJIS_WC[faceIdx]}</span>` : `<span style="font-size:28px;opacity:0.3">😐</span>`;
+
+    return `<div class="wc-card" style="--wc-color:${color}">
+      <div class="wc-status-bar"></div>
+      <div class="wc-head">
+        <div>
+          <div class="wc-name">${TIP_ICON[t.tip]||''} ${t.isim}</div>
+          <div class="wc-loc">📍 ${t.konum} · ${t.kat}</div>
+        </div>
+        <div class="wc-score">${avg ? ['😟','😐','😊'][Math.round(avg)-1] : '—'}</div>
+      </div>
+      <div class="wc-stars" style="font-size:13px;color:var(--slate);">${ks.length ? `${ks.length} kayıt` : 'Kayıt yok'}</div>
+      <div class="prog"><div class="prog-fill" style="width:${avg?((avg/3)*100):0}%"></div></div>
+      <div class="wc-footer">
+        <div class="wc-last">Son: ${last ? new Date(last.saat).toLocaleString('tr-TR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}) : 'Yok'} · ${ks.length} kayıt</div>
+        <div style="display:flex;gap:6px;">
+          <span class="badge ${statusCls}">${statusLabel}</span>
+          ${eksik?`<span class="badge bg-red">⚠️${eksik}</span>`:''}
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+  document.getElementById('k-wc').textContent = S.tuvaletler.length;
+}
+
+// ─── DASHBOARD ────────────────────────────────────────
+function setDashPersonel(btn, ad) {
+  S.dashPersonel = ad;
+  document.querySelectorAll('#dash-personel-filter button').forEach(b => {
+    b.className = b.dataset.ad === ad ? 'btn btn-lime btn-sm' : 'btn btn-ghost btn-sm';
+  });
+  renderDash();
+}
+
+function setDashZaman(z, btn) {
+  S.dashZaman = z;
+  document.querySelectorAll('#dash-zaman-filter button').forEach(b => {
+    b.className = b.dataset.z === z ? 'btn btn-lime btn-sm' : 'btn btn-ghost btn-sm';
+  });
+  renderDash();
+}
+
+function zamanFiltrele(kayitlar) {
+  const z = S.dashZaman || 'tumu';
+  if (z === 'tumu') return kayitlar;
+  const now = new Date();
+  if (z === 'bugun') {
+    const today = now.toDateString();
+    return kayitlar.filter(k => new Date(k.ts).toDateString() === today);
+  }
+  if (z === 'ay') {
+    return kayitlar.filter(k => {
+      const d = new Date(k.ts);
+      return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+    });
+  }
+  // Yıl filtresi (2025, 2026 vb.)
+  if (/^\d{4}$/.test(z)) {
+    const yil = parseInt(z);
+    return kayitlar.filter(k => new Date(k.ts).getFullYear() === yil);
+  }
+  const gunler = parseInt(z);
+  const sinir = new Date(now - gunler * 86400000);
+  return kayitlar.filter(k => new Date(k.ts) >= sinir);
+}
+
+function hedefDüzenle() {
+  const yeni = prompt('Günlük temizlik hedefini girin:', S.gunlukHedef || '');
+  if (yeni === null) return;
+  const sayi = parseInt(yeni);
+  if (!isNaN(sayi) && sayi >= 0) {
+    S.gunlukHedef = sayi;
+    save();
+    renderDash();
+    toast('Günlük hedef güncellendi!');
+  } else {
+    toast('Geçerli bir sayı girin', 'warn');
+  }
+}
+
+function yillikHedefDüzenle() {
+  const yeni = prompt('Yıllık temizlik hedefini girin:', S.yillikHedef || '');
+  if (yeni === null) return;
+  const sayi = parseInt(yeni);
+  if (!isNaN(sayi) && sayi >= 0) {
+    S.yillikHedef = sayi;
+    save();
+    renderDash();
+    toast('Yıllık hedef güncellendi!');
+  } else {
+    toast('Geçerli bir sayı girin', 'warn');
+  }
+}
+
+function renderDash() {
+  const filtre = S.dashPersonel || '';
+
+  // Filtre butonlarını güncelle
+  const filterBar = document.getElementById('dash-personel-filter');
+  if (filterBar) {
+    filterBar.innerHTML = `<button class="btn ${filtre===''?'btn-lime':'btn-ghost'} btn-sm" data-ad="" onclick="setDashPersonel(this,'')">Tümü</button>`;
+    S.personeller.forEach(p => {
+      filterBar.innerHTML += `<button class="btn ${filtre===p.ad?'btn-lime':'btn-ghost'} btn-sm" data-ad="${p.ad}" onclick="setDashPersonel(this,'${p.ad}')">${p.ad}</button>`;
+    });
+  }
+
+  // Filtreye göre kayıtları ve tuvalet ID'lerini belirle
+  const personel = filtre ? S.personeller.find(p => p.ad === filtre) : null;
+  const wcIds = personel?.wcIds || [];
+
+  const filtreliKayitlar = zamanFiltrele(filtre
+    ? S.kayitlar.filter(k => k.ad === filtre || wcIds.includes(k.wcId))
+    : S.kayitlar);
+
+  const filtreli_bildirimler = filtre
+    ? S.bildirimler.filter(b => { const wc = S.tuvaletler.find(t => t.isim === b.wcIsim); return wc && wcIds.includes(wc.id); })
+    : S.bildirimler;
+
+  const today = new Date().toDateString();
+  const todayK = S.dashZaman === 'tumu' || S.dashZaman === 'ay' || parseInt(S.dashZaman) > 1
+    ? filtreliKayitlar
+    : filtreliKayitlar.filter(k => new Date(k.ts).toDateString() === today);
+  const eksikSay = filtreli_bildirimler.filter(b => !b.done).length;
+  const avgAll = filtreliKayitlar.filter(k=>k.puan).length
+    ? filtreliKayitlar.filter(k=>k.puan).reduce((s,k)=>s+k.puan,0) / filtreliKayitlar.filter(k=>k.puan).length
+    : null;
+  const avgDisp = avgAll ? ['😟','😐','😊'][Math.round(avgAll)-1] : '—';
+
+  document.getElementById('k-bugun').textContent = todayK.length;
+
+  // Günlük hedef progress
+  const hedef = S.gunlukHedef || 0;
+  const hedefEl = document.getElementById('k-hedef');
+  const barEl = document.getElementById('k-bugun-bar');
+  const subEl = document.getElementById('k-bugun-sub');
+  if (hedefEl) hedefEl.textContent = hedef || '—';
+  if (barEl) barEl.style.width = hedef ? Math.min(100, Math.round(todayK.length / hedef * 100)) + '%' : '0%';
+  if (barEl) barEl.style.background = hedef && todayK.length >= hedef ? 'var(--green)' : 'var(--lime)';
+  if (subEl) subEl.textContent = hedef
+    ? (todayK.length >= hedef ? '✅ Hedefe ulaşıldı!' : `${hedef - todayK.length} kayıt kaldı`)
+    : 'hedefe tıkla ve ayarla';
+
+  // Yıllık hedef progress
+  const yil = new Date().getFullYear();
+  const yilK = filtreliKayitlar.filter(k => new Date(k.ts).getFullYear() === yil);
+  const yilHedef = S.yillikHedef || 0;
+  const yilEl = document.getElementById('k-yil');
+  const yilHedefEl = document.getElementById('k-yil-hedef');
+  const yilBarEl = document.getElementById('k-yil-bar');
+  const yilSubEl = document.getElementById('k-yil-sub');
+  if (yilEl) yilEl.textContent = yilK.length;
+  if (yilHedefEl) yilHedefEl.textContent = yilHedef || '—';
+  if (yilBarEl) {
+    yilBarEl.style.width = yilHedef ? Math.min(100, Math.round(yilK.length / yilHedef * 100)) + '%' : '0%';
+    yilBarEl.style.background = yilHedef && yilK.length >= yilHedef ? 'var(--green)' : 'var(--purple)';
+  }
+  if (yilSubEl) yilSubEl.textContent = yilHedef
+    ? (yilK.length >= yilHedef ? '✅ Hedefe ulaşıldı!' : `${yilHedef - yilK.length} kayıt kaldı`)
+    : 'hedefe tıkla ve ayarla';
+  document.getElementById('k-avg').textContent = avgDisp;
+  document.getElementById('k-eksik').textContent = eksikSay;
+  document.getElementById('k-wc').textContent = filtre ? wcIds.length : S.tuvaletler.length;
+
+  // Bugünkü plan ilerleme KPI (yeni haftalık format)
+  const todayKeyD = new Date().toISOString().slice(0,10);
+  const hKeyD = haftaKey ? haftaKey(0) : null;
+  const haftaRowsD = hKeyD && S.wcPlan?.[hKeyD] ? S.wcPlan[hKeyD] : [];
+  const planHedef = haftaRowsD.reduce((s,r) => {
+    if (filtre && !wcIds.includes(r.wcId)) return s;
+    return s + parseInt(r.gunler?.[todayKeyD] || 0);
+  }, 0);
+  const planTamam = haftaRowsD.reduce((s,r) => {
+    if (filtre && !wcIds.includes(r.wcId)) return s;
+    const hedef = parseInt(r.gunler?.[todayKeyD] || 0);
+    return s + Math.min(todayK.filter(k=>k.wcId===r.wcId).length, hedef);
+  }, 0);
+  const planTamamEl = document.getElementById('k-plan-tamam');
+  const planHedefEl = document.getElementById('k-plan-hedef');
+  const planBarEl = document.getElementById('k-plan-bar');
+  const planSubEl = document.getElementById('k-plan-sub');
+  if (planTamamEl) planTamamEl.textContent = planTamam;
+  if (planHedefEl) planHedefEl.textContent = planHedef || '—';
+  if (planBarEl) {
+    planBarEl.style.width = planHedef ? Math.min(100, Math.round(planTamam/planHedef*100)) + '%' : '0%';
+    planBarEl.style.background = planHedef && planTamam >= planHedef ? 'var(--green)' : 'var(--cyan)';
+  }
+  if (planSubEl) planSubEl.textContent = planHedef
+    ? (planTamam >= planHedef ? '✅ Tamamlandı!' : `${planHedef - planTamam} görev kaldı`)
+    : 'plan girilmemiş';
+
+  // Yanıt süresi — filtreye göre
+  const tamamlanan = filtreli_bildirimler.filter(b => b.done && b.doneTs && b.ts);
+  const yanitEl = document.getElementById('k-yanit');
+  if (tamamlanan.length) {
+    const ortMs = tamamlanan.reduce((s, b) => s + (new Date(b.doneTs) - new Date(b.ts)), 0) / tamamlanan.length;
+    yanitEl.textContent = formatSure(ortMs);
+  } else {
+    yanitEl.textContent = '—';
+  }
+
+  // Son kayıtlar
+  const r = document.getElementById('dash-recent');
+  if (!filtreliKayitlar.length) {
+    r.innerHTML = `<div class="empty"><div class="empty-icon">📋</div><div class="empty-text">Kayıt yok</div></div>`;
+  } else {
+    r.innerHTML = filtreliKayitlar.slice(0,7).map(k => `
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 20px;border-bottom:1px solid var(--line);">
+        <div>
+          <div style="font-size:13px;font-weight:700;">${k.wcIsim}</div>
+          <div style="font-size:11px;color:var(--slate);margin-top:2px;">👤 ${k.ad} · ${new Date(k.saat).toLocaleString('tr-TR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</div>
+        </div>
+        <div style="font-size:20px;">${k.puan ? ['😟','😐','😊'][k.puan-1] : '—'}</div>
+      </div>
+    `).join('');
+  }
+
+  // Bildirimler
+  const n = document.getElementById('dash-notif');
+  const aktif = filtreli_bildirimler.filter(b => !b.done);
+  if (!aktif.length) {
+    n.innerHTML = `<div class="empty"><div class="empty-icon">✅</div><div class="empty-text">Bekleyen talep yok</div></div>`;
+  } else {
+    n.innerHTML = aktif.slice(0,7).map(b => {
+      const tarih = b.ts ? new Date(b.ts).toLocaleString('tr-TR', { day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit' }) : '—';
+      return `
+      <div style="display:flex;align-items:center;gap:14px;padding:12px 20px;border-bottom:1px solid var(--line);">
+        <span style="font-size:20px;">${b.urun.split(' ')[0]}</span>
+        <div style="flex:1;">
+          <div style="font-size:13px;font-weight:700;">${b.urun}</div>
+          <div style="font-size:11px;color:var(--slate);">📍 ${b.wcIsim}</div>
+          <div style="font-size:11px;color:var(--slate);margin-top:2px;">🕐 ${tarih}</div>
+        </div>
+        <button class="btn btn-green btn-sm" onclick="tamamla(${b.id})">✓</button>
+      </div>`;
+    }).join('');
+  }
+
+  updateBadge();
+}
+
+function formatSure(ms) {
+  const dakika = Math.round(ms / 60000);
+  if (dakika < 60) return dakika + ' dk';
+  return (dakika / 60).toFixed(1).replace('.0','') + ' sa';
+}
+
+// ─── TEMİZLİK PLANI ───────────────────────────────────
+// S.wcPlan = { 'YYYY-Www': [ { wcId, gunler: { 'YYYY-MM-DD': 2 } } ] }
+// Haftanın başlangıcı Pazartesi
+const GUN_LBL = ['Paz','Pzt','Sal','Çar','Per','Cum','Cmt'];
+const GUN_FULL = ['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
+
+let planHaftaOffset = 0; // 0=bu hafta, -1=geçen hafta, +1=gelecek hafta
+
+function haftaBaslangici(offset = 0) {
+  const now = new Date();
+  now.setHours(0,0,0,0);
+  const gun = now.getDay();
+  const pzt = new Date(now);
+  pzt.setDate(now.getDate() - (gun === 0 ? 6 : gun - 1) + offset * 7);
+  return pzt;
+}
+
+function haftaGunleri(offset = 0) {
+  const pzt = haftaBaslangici(offset);
+  return Array.from({length:7}, (_,i) => {
+    const d = new Date(pzt);
+    d.setDate(pzt.getDate() + i);
+    return d;
+  });
+}
+
+function tarihKey(d) {
+  return d.toISOString().slice(0,10); // YYYY-MM-DD
+}
+
+function haftaKey(offset = 0) {
+  const pzt = haftaBaslangici(offset);
+  const yil = pzt.getFullYear();
+  const gun1 = new Date(yil, 0, 1);
+  const hafta = Math.ceil(((pzt - gun1) / 86400000 + gun1.getDay() + 1) / 7);
+  return `${yil}-W${String(hafta).padStart(2,'0')}`;
+}
+
+function planHaftaDegistir(delta) {
+  planHaftaOffset += delta;
+  renderPlan();
+}
+
+function planBuHafta() {
+  planHaftaOffset = 0;
+  renderPlan();
+}
+
+function initPlan() {
+  if (!S.wcPlan) S.wcPlan = {};
+  renderPlan();
+}
+
+function renderPlan() {
+  if (!S.wcPlan) S.wcPlan = {};
+
+  const gunler = haftaGunleri(planHaftaOffset);
+  const hKey = haftaKey(planHaftaOffset);
+  const haftaRows = S.wcPlan[hKey] || [];
+
+  // Hafta label
+  const labelEl = document.getElementById('plan-hafta-label');
+  if (labelEl) {
+    const bas = gunler[0].toLocaleDateString('tr-TR',{day:'2-digit',month:'short'});
+    const bit = gunler[6].toLocaleDateString('tr-TR',{day:'2-digit',month:'short',year:'numeric'});
+    labelEl.textContent = `${bas} – ${bit}`;
+  }
+
+  // Bugünkü durum paneli
+  const durumBody = document.getElementById('plan-bugun-body');
+  const today = new Date();
+  today.setHours(0,0,0,0);
+  const todayKey = tarihKey(today);
+  const todayKayitlar = S.kayitlar.filter(k => new Date(k.ts).toDateString() === today.toDateString());
+
+  let toplamHedef = 0, toplamTamam = 0;
+  haftaRows.forEach(r => {
+    const hedef = parseInt(r.gunler?.[todayKey] || 0);
+    toplamHedef += hedef;
+    toplamTamam += Math.min(todayKayitlar.filter(k => k.wcId === r.wcId).length, hedef);
+  });
+
+  if (durumBody) {
+    if (toplamHedef === 0) {
+      durumBody.innerHTML = `<div style="font-size:13px;color:var(--slate);">Bugün için plan girilmemiş.</div>`;
+    } else {
+      const yuzde = Math.round(toplamTamam / toplamHedef * 100);
+      durumBody.innerHTML = `
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+          <div style="font-size:13px;font-weight:700;">📊 ${GUN_FULL[today.getDay()]} — Bugünkü İlerleme</div>
+          <div style="font-size:13px;font-weight:800;color:${yuzde===100?'var(--green)':'var(--lime)'};">${toplamTamam} / ${toplamHedef}</div>
+        </div>
+        <div style="background:var(--ink3);border-radius:6px;height:8px;overflow:hidden;">
+          <div style="height:100%;width:${yuzde}%;background:${yuzde===100?'var(--green)':'var(--lime)'};border-radius:6px;transition:width 0.4s;"></div>
+        </div>
+        <div style="font-size:11px;color:var(--slate);margin-top:6px;">${yuzde===100?'✅ Tüm görevler tamamlandı!':yuzde+'% tamamlandı · '+(toplamHedef-toplamTamam)+' görev kaldı'}</div>`;
+    }
+  }
+
+  // Takvim tablosu
+  const tablo = document.getElementById('plan-takvim');
+  if (!tablo) return;
+
+  if (!S.tuvaletler.length) {
+    tablo.innerHTML = `<tr><td colspan="8" style="padding:40px;text-align:center;color:var(--slate);">Önce tuvalet ekleyin</td></tr>`;
+    return;
+  }
+
+  const todayStr = tarihKey(today);
+
+  // Başlık satırı
+  const basliklar = gunler.map((d,i) => {
+    const dk = tarihKey(d);
+    const isToday = dk === todayStr;
+    const gunAdi = GUN_LBL[(d.getDay())];
+    const tarih = d.toLocaleDateString('tr-TR',{day:'2-digit',month:'2-digit'});
+    return `<th style="padding:10px 8px;text-align:center;font-size:12px;background:${isToday?'var(--lime)':'var(--ink3)'};color:${isToday?'#fff':'var(--white)'};border-radius:6px;min-width:80px;">
+      <div style="font-weight:800;">${gunAdi}</div>
+      <div style="font-size:10px;opacity:0.8;">${tarih}</div>
+    </th>`;
+  }).join('');
+
+  let html = `<thead><tr>
+    <th style="padding:10px 12px;text-align:left;font-size:12px;font-weight:700;color:var(--slate);background:var(--ink3);border-radius:6px;min-width:180px;">Tuvalet</th>
+    ${basliklar}
+  </tr></thead><tbody>`;
+
+  S.tuvaletler.forEach(t => {
+    const row = haftaRows.find(r => r.wcId === t.id) || { wcId: t.id, gunler: {} };
+    const renk = avatarRenk(t.id);
+
+    const hucreler = gunler.map(d => {
+      const dk = tarihKey(d);
+      const isToday = dk === todayStr;
+      const hedef = parseInt(row.gunler?.[dk] || 0);
+      const tamam = isToday ? Math.min(todayKayitlar.filter(k=>k.wcId===t.id).length, hedef) : 0;
+      const tamamlandi = isToday && hedef > 0 && tamam >= hedef;
+
+      let bgCell = '';
+      let pilBg = 'transparent';
+      let pilBorder = 'var(--line)';
+      let pilColor = 'var(--slate2)';
+      let pilText = hedef > 0 ? String(hedef) : '–';
+
+      if (hedef > 0) {
+        pilBg = tamamlandi ? 'rgba(22,163,74,0.12)' : isToday ? 'rgba(234,179,8,0.10)' : 'rgba(22,163,74,0.07)';
+        pilBorder = tamamlandi ? 'var(--green)' : isToday ? 'var(--amber)' : 'var(--lime)';
+        pilColor = tamamlandi ? 'var(--green)' : isToday ? 'var(--amber)' : 'var(--lime)';
+        bgCell = tamamlandi ? 'rgba(22,163,74,0.04)' : isToday ? 'rgba(234,179,8,0.04)' : '';
+      }
+
+      return `<td style="padding:6px 4px;text-align:center;border-bottom:1px solid var(--line);background:${bgCell};">
+        <div onclick="takvimiToggle('${hKey}',${t.id},'${dk}',1)"
+          oncontextmenu="takvimiToggle('${hKey}',${t.id},'${dk}',-1);return false;"
+          style="width:42px;height:36px;border-radius:8px;border:1.5px solid ${pilBorder};
+          background:${pilBg};display:flex;flex-direction:column;align-items:center;justify-content:center;
+          margin:0 auto;cursor:pointer;transition:all 0.15s;user-select:none;">
+          <span style="font-size:16px;font-weight:800;line-height:1;color:${pilColor};">${pilText}</span>
+          ${isToday && hedef > 0 ? `<span style="font-size:9px;color:${pilColor};opacity:0.8;margin-top:1px;">${tamam}/${hedef}</span>` : ''}
+        </div>
+      </td>`;
+    }).join('');
+
+    html += `<tr>
+      <td style="padding:10px 12px;border-bottom:1px solid var(--line);">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div style="width:4px;height:32px;border-radius:2px;background:${renk};flex-shrink:0;"></div>
+          <div>
+            <div style="font-size:12px;font-weight:700;">${TIP_ICON[t.tip]||''} ${t.isim}</div>
+            <div style="font-size:10px;color:var(--slate);">${t.kat}</div>
+          </div>
+        </div>
+      </td>
+      ${hucreler}
+    </tr>`;
+  });
+
+  html += '</tbody>';
+  tablo.innerHTML = html;
+}
+
+function takvimiToggle(hKey, wcId, tarih, delta = 1) {
+  if (!S.wcPlan) S.wcPlan = {};
+  if (!S.wcPlan[hKey]) S.wcPlan[hKey] = [];
+  let row = S.wcPlan[hKey].find(r => r.wcId === wcId);
+  if (!row) { row = { wcId, gunler: {} }; S.wcPlan[hKey].push(row); }
+  const mevcut = parseInt(row.gunler[tarih] || 0);
+  row.gunler[tarih] = Math.max(0, Math.min(10, mevcut + delta));
+  renderPlan();
+}
+
+function savePlan() {
+  save();
+  toast('Plan kaydedildi! 💾');
+}
+
+function renderGecmis() {
+  const fw = document.getElementById('flt-wc');
+  const cur = fw.value;
+  fw.innerHTML = '<option value="">Tüm Tuvaletler</option>';
+  S.tuvaletler.forEach(t => fw.innerHTML += `<option value="${t.id}" ${t.id==cur?'selected':''}>${t.isim}</option>`);
+
+  let ks = [...S.kayitlar];
+  const fw2 = document.getElementById('flt-wc').value;
+  const fp = document.getElementById('flt-puan').value;
+  if (fw2) ks = ks.filter(k => k.wcId == fw2);
+  if (fp) ks = ks.filter(k => k.puan == fp);
+
+  const body = document.getElementById('hist-body');
+  if (!ks.length) {
+    body.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:40px;color:var(--slate)">Kayıt bulunamadı</td></tr>`;
+    return;
+  }
+
+  body.innerHTML = ks.map(k => {
+    const faceEmoji = ['😟','😐','😊'][k.puan-1] || '?';
+    const faceLbl = PUAN[k.puan] || '';
+    const puanCell = `<span style="font-size:20px;">${faceEmoji}</span> <span style="font-size:12px;color:var(--slate)">${faceLbl.split(' ')[0]}</span>`;
+    const eksik = k.eksikler.length
+      ? `<span class="badge bg-red">⚠️ ${k.eksikler.length}</span>`
+      : `<span class="badge bg-green">✓</span>`;
+    const kontrol = `<span class="badge bg-cyan">${k.kontroller.length}/${KONTROLLER.length}</span>`;
+    const fotolar = (k.fotolar||[]).length
+      ? `<div style="display:flex;gap:4px;flex-wrap:wrap;">${k.fotolar.map(src=>`<img src="${src}" style="width:36px;height:36px;object-fit:cover;border-radius:5px;border:1px solid var(--line);cursor:pointer;" onclick="fotoGoster('${src}')">`).join('')}</div>`
+      : `<span style="color:var(--slate);font-size:12px;">—</span>`;
+    return `<tr>
+      <td><span style="font-family:var(--font-mono);font-size:11px;">${new Date(k.saat).toLocaleString('tr-TR')}</span></td>
+      <td><span style="font-weight:700;">${k.ad}</span></td>
+      <td>${k.wcIsim}</td>
+      <td><span class="badge bg-cyan">${TUR_LBL[k.tur]||k.tur}</span></td>
+      <td>${puanCell}</td>
+      <td>${eksik}</td>
+      <td>${kontrol}</td>
+      <td>${fotolar}</td>
+      <td>${k.ariza ? `<span style="color:var(--red);font-size:12px;" title="${k.ariza}">🔧 ${k.ariza.length>30?k.ariza.slice(0,30)+'...':k.ariza}</span>` : '<span style="color:var(--slate2);font-size:12px;">—</span>'}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ─── BİLDİRİMLER ─────────────────────────────────────
+function getSmsPersoneller(wcIsim) {
+  const wc = S.tuvaletler.find(t => t.isim === wcIsim);
+  if (!wc) return [];
+  return S.personeller.filter(p => (p.wcIds||[]).includes(wc.id) && p.tel);
+}
+
+function renderBildirimler() {
+  const aktif = S.bildirimler.filter(b => !b.done);
+  const done = S.bildirimler.filter(b => b.done);
+  const body = document.getElementById('notif-body');
+
+  let html = '';
+  if (!aktif.length && !done.length) {
+    html = `<div class="empty"><div class="empty-icon">🎉</div><div class="empty-text">Bekleyen bildirim yok</div></div>`;
+  } else {
+    if (aktif.length) {
+      html += `<div style="font-size:11px;font-weight:700;color:var(--slate);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px;">Bekleyen — ${aktif.length}</div>`;
+      html += aktif.map(b => {
+        return `
+        <div class="notif-card pending">
+          <div class="notif-icon">${b.urun.split(' ')[0]}</div>
+          <div class="notif-info" style="flex:1;">
+            <div class="notif-title">${b.urun}</div>
+            <div class="notif-meta">📍 ${b.wcIsim} · 🕐 ${new Date(b.saat).toLocaleString('tr-TR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</div>
+            ${b.detay ? `<div style="font-size:12px;color:var(--red);margin-top:4px;">📝 ${b.detay}</div>` : ''}
+          </div>
+          <button class="btn btn-green btn-sm" onclick="tamamla(${b.id})">✅ Tamamla</button>
+        </div>`;
+      }).join('');
+    }
+    if (done.length) {
+      html += `<div style="font-size:11px;font-weight:700;color:var(--slate);text-transform:uppercase;letter-spacing:1px;margin:20px 0 10px;">Tamamlananlar — ${done.length}</div>`;
+      html += done.slice(0,10).map(b => `
+        <div class="notif-card done">
+          <div class="notif-icon done">✅</div>
+          <div class="notif-info">
+            <div class="notif-title">${b.urun}</div>
+            <div class="notif-meta">📍 ${b.wcIsim}</div>
+          </div>
+        </div>`).join('');
+    }
+  }
+  body.innerHTML = html;
+  updateBadge();
+}
+
+function tamamla(id) {
+  const b = S.bildirimler.find(x => x.id === id);
+  if (b) { b.done = true; b.doneTs = new Date().toISOString(); }
+  save();
+  toast('Bildirim tamamlandı!');
+  renderBildirimler();
+  renderDash();
+}
+
+function hepsiniTamamla() {
+  const now = new Date().toISOString();
+  S.bildirimler.forEach(b => { if (!b.done) { b.done = true; b.doneTs = now; } });
+  save();
+  toast('Tüm bildirimler tamamlandı!');
+  renderBildirimler();
+  renderDash();
+}
+
+function updateBadge() {
+  const count = S.bildirimler.filter(b => !b.done).length;
+  const nb = document.getElementById('nb');
+  nb.textContent = count;
+  nb.style.display = count > 0 ? 'inline' : 'none';
+}
+
+// ─── QR KODLAR ────────────────────────────────────────
+function renderQrGrid() {
+  const grid = document.getElementById('qr-grid');
+  if (!S.tuvaletler.length) {
+    grid.innerHTML = `<div class="empty" style="grid-column:1/-1"><div class="empty-icon">📱</div><div class="empty-text">Önce tuvalet ekleyin</div></div>`;
+    return;
+  }
+
+  grid.innerHTML = S.tuvaletler.map(t => `
+    <div class="qr-card">
+      <div class="qr-name">${TIP_ICON[t.tip]||''} ${t.isim}</div>
+      <div class="qr-loc">📍 ${t.konum} · ${t.kat}</div>
+      <div style="display:flex; flex-direction:column; gap:12px; align-items:center; margin:12px 0;">
+        <div style="text-align:center;">
+          <div style="font-size:10px;font-weight:700;color:var(--slate);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:6px;">✏️ Kayıt</div>
+          <div class="qr-box" id="qrbox-kayit-${t.id}"></div>
+        </div>
+        <div style="text-align:center;">
+          <div style="font-size:10px;font-weight:700;color:var(--slate);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:6px;">😊 Değerlendirme</div>
+          <div class="qr-box" id="qrbox-deger-${t.id}"></div>
+        </div>
+      </div>
+      <div style="font-size:11px;color:var(--slate);margin-bottom:12px;font-family:var(--font-mono);">ID: WC-${String(t.id).padStart(3,'0')}</div>
+      <button class="btn btn-ghost btn-sm" onclick="printQr(${t.id})">🖨️ Yazdır</button>
+    </div>
+  `).join('');
+
+  // Generate QR codes
+  setTimeout(() => {
+    if (!document.getElementById('pg-qr')?.classList.contains('active')) return;
+    S.tuvaletler.forEach(t => {
+      const elKayit = document.getElementById('qrbox-kayit-' + t.id);
+      const elDeger = document.getElementById('qrbox-deger-' + t.id);
+      const opts = { width: 120, height: 120, colorDark: '#000000', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M };
+      if (elKayit) {
+        elKayit.innerHTML = '';
+        try { new QRCode(elKayit, { ...opts, text: `https://superb-flan-fe68c5.netlify.app/?wc=${t.id}&action=kayit` }); }
+        catch(e) { elKayit.innerHTML = `<div style="width:120px;height:120px;display:flex;align-items:center;justify-content:center;color:#999;font-size:11px;">Yüklenemedi</div>`; }
+      }
+      if (elDeger) {
+        elDeger.innerHTML = '';
+        try { new QRCode(elDeger, { ...opts, text: `https://superb-flan-fe68c5.netlify.app/?wc=${t.id}&action=degerlendirme` }); }
+        catch(e) { elDeger.innerHTML = `<div style="width:120px;height:120px;display:flex;align-items:center;justify-content:center;color:#999;font-size:11px;">Yüklenemedi</div>`; }
+      }
+    });
+  }, 100);
+}
+
+function printQr(id) {
+  const t = S.tuvaletler.find(x => x.id === id);
+  if (!t) return;
+  const elKayit = document.getElementById('qrbox-kayit-' + t.id);
+  const elDeger = document.getElementById('qrbox-deger-' + t.id);
+  const imgKayit = elKayit?.querySelector('img');
+  const imgDeger = elDeger?.querySelector('img');
+  const w = window.open('', '_blank');
+  if (!w) { toast('Açılır pencere engellendi. Tarayıcı ayarlarından izin verin.', 'warn'); return; }
+  const LOGO = 'data:image/png;base64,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';
+  const now = new Date().toLocaleDateString('tr-TR', {day:'2-digit',month:'long',year:'numeric'});
+  w.document.write(`<!DOCTYPE html><html><head>
+  <meta charset="UTF-8">
+  <title>QR — ${t.isim}</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap');
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { font-family:'Inter',sans-serif; background:#fff7ed; display:flex; align-items:center; justify-content:center; min-height:100vh; padding:32px; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+    .card { background:#fff; border-radius:24px; overflow:hidden; box-shadow:0 8px 48px rgba(234,88,12,0.15); max-width:540px; width:100%; text-align:center; }
+    .card-top {
+      background:#ea580c;
+      background:-webkit-linear-gradient(135deg, #ea580c 0%, #f97316 60%, #fb923c 100%);
+      background:linear-gradient(135deg, #ea580c 0%, #f97316 60%, #fb923c 100%);
+      padding:32px 36px 56px;
+      position:relative;
+      -webkit-print-color-adjust:exact;
+      print-color-adjust:exact;
+    }
+    .card-top::after { content:''; position:absolute; bottom:0; left:0; right:0; height:40px; background:#fff; border-radius:50% 50% 0 0 / 40px 40px 0 0; }
+    .logo-wrap { display:flex; align-items:center; justify-content:space-between; margin-bottom:24px; }
+    .logo-wrap img { height:34px; }
+    .badge { background:rgba(255,255,255,0.25); color:#fff; font-size:11px; font-weight:700; padding:5px 14px; border-radius:20px; letter-spacing:0.5px; border:1px solid rgba(255,255,255,0.4); -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+    .wc-title { font-size:24px; font-weight:900; color:#fff; margin-bottom:6px; }
+    .wc-meta { font-size:13px; color:rgba(255,255,255,0.85); }
+    .card-body { padding:28px 36px 32px; }
+    .steps { display:flex; gap:8px; justify-content:center; margin-bottom:24px; }
+    .step { background:#fff7ed; border:1px solid #fed7aa; border-radius:12px; padding:10px 8px; flex:1; text-align:center; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+    .step-num { width:24px; height:24px; background:#ea580c; color:#fff; border-radius:50%; font-size:11px; font-weight:800; display:flex; align-items:center; justify-content:center; margin:0 auto 6px; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+    .step-text { font-size:11px; color:#7c2d12; font-weight:600; line-height:1.3; }
+    .qr-row { display:flex; gap:16px; justify-content:center; margin-bottom:20px; }
+    .qr-item { background:#fff7ed; border:2px solid #fed7aa; border-radius:16px; padding:16px; flex:1; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+    .qr-item img { width:190px; height:190px; display:block; margin:0 auto 10px; }
+    .qr-label { font-size:10px; font-weight:800; color:#ea580c; text-transform:uppercase; letter-spacing:1.2px; margin-bottom:10px; }
+    .qr-action { font-size:12px; font-weight:600; color:#7c2d12; }
+    .feedback { background:#fff7ed; border:1px solid #fed7aa; border-radius:12px; padding:14px 16px; margin-bottom:20px; text-align:left; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+    .feedback-title { font-size:12px; font-weight:800; color:#c2410c; margin-bottom:5px; }
+    .feedback-text { font-size:12px; color:#7c2d12; line-height:1.6; }
+    .footer { border-top:2px solid #ffedd5; padding-top:16px; display:flex; align-items:center; justify-content:space-between; }
+    .footer-id { font-size:11px; font-family:monospace; color:#ea580c; font-weight:700; margin-bottom:2px; }
+    .footer-date { font-size:11px; color:#9a3412; }
+    @media print {
+      @page { size: A4 portrait; margin: 12mm; }
+      body { background:#fff; padding:0; margin:0; min-height:0; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+      .card { box-shadow:none; border-radius:0; max-width:100%; width:100%; }
+    }
+  </style></head>
+  <body>
+  <div class="card">
+    <div class="card-top">
+      <div class="logo-wrap">
+        <img src="${LOGO}">
+        <div class="badge">Temizlik Takip Sistemi</div>
+      </div>
+      <div class="wc-title">${TIP_ICON[t.tip]||''} ${t.isim}</div>
+      <div class="wc-meta">📍 ${t.konum} &nbsp;·&nbsp; ${t.kat}</div>
+    </div>
+
+    <div class="card-body">
+      <div class="steps">
+        <div class="step"><div class="step-num">1</div><div class="step-text">Kameranızı açın</div></div>
+        <div class="step"><div class="step-num">2</div><div class="step-text">QR kodu okutun</div></div>
+        <div class="step"><div class="step-num">3</div><div class="step-text">Değerlendirin</div></div>
+      </div>
+
+      <div class="qr-row">
+        <div class="qr-item">
+          <div class="qr-label">✏️ Temizlik Kaydı</div>
+          ${imgKayit ? '<img src="'+imgKayit.src+'">' : '<div style="width:190px;height:190px;background:#ffedd5;border-radius:8px;margin:0 auto 10px;"></div>'}
+          <div class="qr-action">Temizlikçiler için</div>
+        </div>
+        <div class="qr-item">
+          <div class="qr-label">😊 Değerlendirme</div>
+          ${imgDeger ? '<img src="'+imgDeger.src+'">' : '<div style="width:190px;height:190px;background:#ffedd5;border-radius:8px;margin:0 auto 10px;"></div>'}
+          <div class="qr-action">Kullanıcılar için</div>
+        </div>
+      </div>
+
+      <div class="feedback">
+        <div class="feedback-title">💬 Geri Bildirim Verin</div>
+        <div class="feedback-text">Bu tuvaleti kullandıktan sonra sağdaki <strong>Değerlendirme QR kodunu</strong> okutarak temizlik puanı verebilir ve eksik malzemeleri bildirebilirsiniz. Görüşleriniz bizim için değerlidir.</div>
+      </div>
+
+      <div class="footer">
+        <div class="footer-left">
+          <div class="footer-id">WC-${String(t.id).padStart(3,'0')}</div>
+          <div class="footer-date">Oluşturulma: ${now}</div>
+        </div>
+        <img src="${LOGO}" style="height:22px;opacity:0.4;">
+      </div>
+    </div>
+  </div>
+  <script>window.onload=()=>window.print()<\/script>
+  </body></html>`);
+  w.document.close();
+}
+
+// ─── QR SCANNER ───────────────────────────────────────
+let camStream = null;
+let scanInterval = null;
+
+function openQrScan() {
+  // Populate WC select in modal
+  const sel = document.getElementById('qr-manuel-wc');
+  sel.innerHTML = '<option value="">— Tuvalet seçin —</option>';
+  S.tuvaletler.forEach(t => sel.innerHTML += `<option value="${t.id}">${TIP_ICON[t.tip]||''} ${t.isim}</option>`);
+
+  document.getElementById('qr-modal').classList.add('open');
+  startCam();
+}
+
+function startCam() {
+  const statusEl = document.getElementById('qr-status');
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    statusEl.textContent = '⚠️ Kamera bu cihazda desteklenmiyor. Manuel giriş yapın.';
+    return;
+  }
+  navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } })
+    .then(stream => {
+      camStream = stream;
+      const video = document.getElementById('qr-video');
+      video.srcObject = stream;
+      statusEl.textContent = '📷 QR kodu kameraya gösterin...';
+      // Simple QR detection via canvas would need jsQR lib; we simulate detection
+      statusEl.innerHTML = '📷 QR kodu kameraya gösterin... <span style="color:var(--slate)">(veya aşağıdan manuel giriş yapın)</span>';
+    })
+    .catch(() => {
+      statusEl.textContent = '⚠️ Kamera erişimi reddedildi. Manuel giriş yapın.';
+    });
+}
+
+function stopCam() {
+  if (camStream) {
+    camStream.getTracks().forEach(t => t.stop());
+    camStream = null;
+  }
+  clearInterval(scanInterval);
+}
+
+function qrManuelGiris() {
+  const wcId = document.getElementById('qr-manuel-wc').value;
+  const action = document.getElementById('qr-manuel-action').value || 'kayit';
+  if (!wcId) { toast('Tuvalet seçiniz!', 'warn'); return; }
+
+  S.qrWcId = parseInt(wcId);
+  S.qrPersonel = null;
+
+  stopCam();
+  closeM('qr-modal');
+
+  const wc = S.tuvaletler.find(t => t.id == wcId);
+  toast(`✓ ${wc?.isim || 'Tuvalet'} seçildi`);
+  document.getElementById('qr-manuel-wc').value = '';
+
+  goPage(action, null);
+  document.querySelectorAll('.nav-item').forEach(n => {
+    n.classList.remove('active');
+    const label = action === 'degerlendirme' ? 'Değerlendirme' : 'Temizlik';
+    if (n.textContent.includes(label)) n.classList.add('active');
+  });
+}
+
+// ─── GERÇEK VERİ ──────────────────────────────────────
+function addDemo() {
+  if (S.tuvaletler.length) return;
+
+  const liste = [
+    { isim: 'A Blok - Zemin Kat - Erkek WC',   konum: 'A Blok', kat: 'Zemin Kat', tip: 'erkek'   },
+    { isim: 'A Blok - Zemin Kat - Kadın WC',   konum: 'A Blok', kat: 'Zemin Kat', tip: 'kadin'   },
+    { isim: 'A Blok - 1.Kat - Erkek WC',       konum: 'A Blok', kat: '1.Kat',     tip: 'erkek'   },
+    { isim: 'A Blok - 1.Kat - Kadın WC',       konum: 'A Blok', kat: '1.Kat',     tip: 'kadin'   },
+    { isim: 'A Blok - 2.Kat - Erkek WC',       konum: 'A Blok', kat: '2.Kat',     tip: 'erkek'   },
+    { isim: 'A Blok - 2.Kat - Kadın WC',       konum: 'A Blok', kat: '2.Kat',     tip: 'kadin'   },
+    { isim: 'B Blok - 1.Kat - Erkek WC',       konum: 'B Blok', kat: '1.Kat',     tip: 'erkek'   },
+    { isim: 'B Blok - 1.Kat - Kadın WC',       konum: 'B Blok', kat: '1.Kat',     tip: 'kadin'   },
+    { isim: 'B Blok - 2.Kat - Erkek WC',       konum: 'B Blok', kat: '2.Kat',     tip: 'erkek'   },
+    { isim: 'B Blok - 2.Kat - Kadın WC',       konum: 'B Blok', kat: '2.Kat',     tip: 'kadin'   },
+    { isim: 'B Blok - 3.Kat - Erkek WC',       konum: 'B Blok', kat: '3.Kat',     tip: 'erkek'   },
+    { isim: 'B Blok - 3.Kat - Kadın WC',       konum: 'B Blok', kat: '3.Kat',     tip: 'kadin'   },
+    { isim: 'Asma Kat - Erkek WC',             konum: 'Asma Kat', kat: 'Asma Kat', tip: 'erkek'  },
+    { isim: 'Asma Kat - Kadın WC',             konum: 'Asma Kat', kat: 'Asma Kat', tip: 'kadin'  },
+    { isim: 'Erkek Giyinme Odası WC',          konum: 'Giyinme', kat: 'Zemin Kat', tip: 'erkek'  },
+    { isim: 'Kadın Giyinme Odası WC',          konum: 'Giyinme', kat: 'Zemin Kat', tip: 'kadin'  },
+    { isim: 'Pres - Erkek WC',                 konum: 'Pres',    kat: 'Zemin Kat', tip: 'erkek'  },
+    { isim: 'Pres - Kadın WC',                 konum: 'Pres',    kat: 'Zemin Kat', tip: 'kadin'  },
+    { isim: 'Cihaz - Erkek WC',                konum: 'Cihaz',   kat: 'Zemin Kat', tip: 'erkek'  },
+    { isim: 'Cihaz - Kadın WC',                konum: 'Cihaz',   kat: 'Zemin Kat', tip: 'kadin'  },
+    { isim: 'Lojistik - Engelli WC',           konum: 'Lojistik', kat: 'Zemin Kat', tip: 'engelli'},
+    { isim: 'Lojistik - TIR WC',              konum: 'Lojistik', kat: 'Zemin Kat', tip: 'karisik'},
+    { isim: 'Tashih - Erkek Tuvaleti',         konum: 'Tashih',  kat: 'Zemin Kat', tip: 'erkek'  },
+    { isim: 'Güvenlik Erkek WC',               konum: 'Güvenlik', kat: 'Zemin Kat', tip: 'erkek' },
+    { isim: 'Güvenlik Kadın WC',               konum: 'Güvenlik', kat: 'Zemin Kat', tip: 'kadin' },
+    { isim: 'Süt Odası',                       konum: 'Süt Odası', kat: 'Zemin Kat', tip: 'karisik'},
+  ];
+
+  liste.forEach(t => S.tuvaletler.push({ id: S.id++, ...t }));
+
+  const personeller = [
+    'Hikmet Çelik', 'Şaban Çelik', 'Adem Kayahan', 'Ferhat Ocakbaşı',
+    'Cangül Atal', 'Zeynep Eriş', 'Ömer Alim', 'İrfan Dinç',
+    'Nuri Aladağ', 'Cengiz Boztoprak', 'Berrin Altay'
+  ];
+  personeller.forEach(ad => S.personeller.push({ id: S.id++, ad, tel: '', vardiya: 'sabah', wcIds: [] }));
+
+  save();
+}
+
+// ─── INIT ─────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', function() {
+  load();
+  addDemo();
+
+  // QR URL parametrelerini işle
+  const params = new URLSearchParams(window.location.search);
+  const wcId = params.get('wc');
+  const action = params.get('action');
+  if (wcId && action) {
+    S.qrWcId = parseInt(wcId);
+    S.qrPersonel = null;
+    const sayfa = action === 'degerlendirme' ? 'degerlendirme' : 'kayit';
+    const navBtn = document.querySelector(`.nav-item[onclick*="'${sayfa}'"]`);
+    goPage(sayfa, navBtn);
+  } else {
+    renderDash();
+  }
+  updateBadge();
+});
+</script>
+</body>
+</html>
