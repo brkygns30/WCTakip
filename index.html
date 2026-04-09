@@ -2881,12 +2881,12 @@ function renderQrGrid() {
       const opts = { width: 120, height: 120, colorDark: '#000000', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M };
       if (elKayit) {
         elKayit.innerHTML = '';
-        try { new QRCode(elKayit, { ...opts, text: `https://superb-flan-fe68c5.netlify.app/?wc=${t.id}&action=kayit` }); }
+        try { new QRCode(elKayit, { ...opts, text: `${window.location.origin}${window.location.pathname}?wc=${t.id}&action=kayit` }); }
         catch(e) { elKayit.innerHTML = `<div style="width:120px;height:120px;display:flex;align-items:center;justify-content:center;color:#999;font-size:11px;">Yüklenemedi</div>`; }
       }
       if (elDeger) {
         elDeger.innerHTML = '';
-        try { new QRCode(elDeger, { ...opts, text: `https://superb-flan-fe68c5.netlify.app/?wc=${t.id}&action=degerlendirme` }); }
+        try { new QRCode(elDeger, { ...opts, text: `${window.location.origin}${window.location.pathname}?wc=${t.id}&action=degerlendirme` }); }
         catch(e) { elDeger.innerHTML = `<div style="width:120px;height:120px;display:flex;align-items:center;justify-content:center;color:#999;font-size:11px;">Yüklenemedi</div>`; }
       }
     });
