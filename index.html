@@ -6,6 +6,7 @@
 <title>Warmhaus Temizlik</title>
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&family=Mulish:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root {
   --ink: #f5f7fa;
@@ -1705,35 +1706,47 @@ const TIP_ICON = { kadin: '♀️', erkek: '♂️', karisik: '🚻', engelli: '
 
 // ─── PERSIST ──────────────────────────────────────────
 const STORAGE_KEY = 'warmhaus_temizlik';
+const SB_URL = 'https://pjpqgzoptofkojgabluc.supabase.co';
+const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBqcHFnem9wdG9ma29qZ2FibHVjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzYyNDc0OTUsImV4cCI6MjA5MTgyMzQ5NX0.BwnX3_P4FQFowmW1WjWHeBkE19eMDTTOID6k9I5RlX8';
+const sb = supabase.createClient(SB_URL, SB_KEY);
 
-function load() {
+let saveTimeout = null;
+
+async function load() {
   try {
-    // Önce sabit key'den yükle
-    const d = localStorage.getItem(STORAGE_KEY);
-    if (d) {
-      const parsed = JSON.parse(d);
-      S = { ...S, ...parsed };
+    // Önce Supabase'den yükle
+    const { data, error } = await sb.from('app_data').select('data').eq('id', 'main').single();
+    if (!error && data?.data && Object.keys(data.data).length > 0) {
+      S = { ...S, ...data.data };
+      // Supabase'de veri var, localStorage'ı güncelle
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(S));
       return;
     }
-    // Eski versiyonlu key'lerden migrate et (veri varsa taşı)
+  } catch(e) {}
+
+  // Supabase başarısız → localStorage'dan yükle
+  try {
     const eskiKeyler = Object.keys(localStorage).filter(k => k.startsWith('ctrack_v'));
-    if (eskiKeyler.length) {
-      eskiKeyler.sort(); // en son versiyonu al
-      const enSon = eskiKeyler[eskiKeyler.length - 1];
-      const eskiVeri = localStorage.getItem(enSon);
-      if (eskiVeri) {
-        const parsed = JSON.parse(eskiVeri);
-        S = { ...S, ...parsed };
-        // Yeni key'e kaydet, eski key'leri temizle
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(S));
-        eskiKeyler.forEach(k => localStorage.removeItem(k));
-      }
+    let veri = localStorage.getItem(STORAGE_KEY);
+    if (!veri && eskiKeyler.length) {
+      eskiKeyler.sort();
+      veri = localStorage.getItem(eskiKeyler[eskiKeyler.length - 1]);
+      if (veri) eskiKeyler.forEach(k => localStorage.removeItem(k));
     }
+    if (veri) S = { ...S, ...JSON.parse(veri) };
   } catch(e) {}
 }
 
 function save() {
+  // localStorage'a anında kaydet
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(S)); } catch(e) {}
+  // Supabase'e debounce ile kaydet (300ms)
+  if (saveTimeout) clearTimeout(saveTimeout);
+  saveTimeout = setTimeout(async () => {
+    try {
+      await sb.from('app_data').upsert({ id: 'main', data: S, updated_at: new Date().toISOString() });
+    } catch(e) {}
+  }, 300);
 }
 
 // ─── CLOCK ────────────────────────────────────────────
@@ -3110,9 +3123,20 @@ function addDemo() {
 }
 
 // ─── INIT ─────────────────────────────────────────────
-document.addEventListener('DOMContentLoaded', function() {
-  load();
+document.addEventListener('DOMContentLoaded', async function() {
+  // Yükleniyor göstergesi
+  document.body.insertAdjacentHTML('beforeend', `
+    <div id="app-loading" style="position:fixed;inset:0;background:rgba(255,255,255,0.92);z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;">
+      <div style="width:40px;height:40px;border:3px solid var(--line);border-top-color:var(--lime);border-radius:50%;animation:spin 0.8s linear infinite;"></div>
+      <div style="font-size:14px;color:var(--slate);font-weight:600;">Veriler yükleniyor...</div>
+    </div>
+    <style>@keyframes spin{to{transform:rotate(360deg)}}</style>
+  `);
+
+  await load();
   addDemo();
+
+  document.getElementById('app-loading')?.remove();
 
   // QR URL parametrelerini işle
   const params = new URLSearchParams(window.location.search);
